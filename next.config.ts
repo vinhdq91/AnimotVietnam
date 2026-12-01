@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   /* config options here */
   experimental: {
     agentFeedback: true,
+    globalNotFound: true, // custom 404 page: app/global-not-found.js
   },
   cacheComponents: true,
   partialPrefetching: true,
