@@ -5,9 +5,13 @@
 // Next.js 16+ (this project): the file must be called proxy.js, in the main project folder.
 import { NextResponse } from 'next/server';
 import { locales, defaultLocale } from './lib/i18n';
+import { adminProxy } from './lib/supabase/proxy';
 
 export default function proxy(request) {
   const { pathname } = request.nextUrl;
+
+  // Admin has no language in its address, but needs a login
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) return adminProxy(request);
 
   const hasLocale = locales.some(
     (lang) => pathname === `/${lang}` || pathname.startsWith(`/${lang}/`)
@@ -20,6 +24,6 @@ export default function proxy(request) {
 }
 
 export const config = {
-  // Skip Next.js internals, the admin area, API routes and any file with an extension (images, favicon...)
-  matcher: ['/((?!_next|api|admin|.*\\..*).*)'],
+  // Skip Next.js internals, API routes and any file with an extension (images, favicon...)
+  matcher: ['/((?!_next|api|.*\\..*).*)'],
 };

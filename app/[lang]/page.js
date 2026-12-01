@@ -5,21 +5,21 @@ import OurStories from '../../components/home/OurStories';
 import JournalSection from '../../components/home/JournalSection';
 import HowWeWork from '../../components/home/HowWeWork';
 import Invitation from '../../components/home/Invitation';
-import { home } from '../../lib/content';
+import { getHome } from '../../lib/home-data';
 import { isLocale } from '../../lib/i18n';
 import { pageMetadata } from '../../lib/seo';
 
 export async function generateMetadata({ params }) {
   const { lang } = await params;
   if (!isLocale(lang)) return {};
-  const { meta, hero } = home[lang];
+  const { meta, hero } = await getHome(lang);
   return pageMetadata({ lang, title: meta.title, description: meta.description, image: hero.image });
 }
 
 export default async function HomePage({ params }) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
-  const t = home[lang];
+  const t = await getHome(lang);
 
   return (
     <>
