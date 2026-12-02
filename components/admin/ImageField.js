@@ -2,23 +2,32 @@
 
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useRef, useState } from 'react';
+import { readCrop } from '../../lib/crop';
+import CropEditor from './CropEditor';
 import { uploadPhoto } from './upload';
 
-// Choose the photo of a chapter or business: upload a new one, or pick from the library.
-export default function ImageField({ value, photos }) {
+// Choose the photo of a chapter or business (upload a new one, or pick from the library),
+// then frame it in the shapes it has on the website.
+export default function ImageField({ value, crop: savedCrop, photos, shapes }) {
   const [src, setSrc] = useState(value ?? '');
+  const [crop, setCrop] = useState(readCrop(savedCrop));
   const [library, setLibrary] = useState(photos);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const hidden = useRef(null);
-  const previous = useRef(src);
+  const previous = useRef({ src, crop });
 
   // Tell the form that something changed
   useEffect(() => {
-    if (previous.current === src) return;
-    previous.current = src;
+    if (previous.current.src === src && previous.current.crop === crop) return;
+    previous.current = { src, crop };
     hidden.current?.dispatchEvent(new Event('input', { bubbles: true }));
-  }, [src]);
+  }, [src, crop]);
+
+  function choose(url) {
+    setSrc(url);
+    setCrop(null); // a new photo starts centred
+  }
 
   async function onFile(event) {
     const input = event.target;
@@ -29,7 +38,7 @@ export default function ImageField({ value, photos }) {
     try {
       const photo = await uploadPhoto(file);
       setLibrary((list) => [photo, ...list]);
-      setSrc(photo.url);
+      choose(photo.url);
     } catch (problem) {
       setError(problem.message);
     }
@@ -40,16 +49,23 @@ export default function ImageField({ value, photos }) {
   return (
     <div className="admin-image">
       <input ref={hidden} type="hidden" name="image" value={src} />
-      <div className="admin-image-preview">
-        {src ? <img key={src} src={src} alt="" /> : <span>No photo</span>}
-      </div>
+      <input type="hidden" name="crop" value={crop ? JSON.stringify(crop) : ''} />
+
+      {src ? (
+        <CropEditor src={src} crop={crop} onChange={(next) => setCrop(readCrop(next))} shapes={shapes} />
+      ) : (
+        <div className="admin-image-preview">
+          <span>No photo</span>
+        </div>
+      )}
+
       <div className="admin-image-tools">
         <label className={`btn btn-outline btn-small ${busy ? 'is-busy' : ''}`}>
-          {busy ? 'Uploading…' : 'Upload a photo'}
+          {busy ? 'Uploading…' : src ? 'Upload another photo' : 'Upload a photo'}
           <input type="file" accept="image/*" onChange={onFile} disabled={busy} className="admin-file" />
         </label>
         {src && (
-          <button type="button" className="admin-link" onClick={() => setSrc('')}>
+          <button type="button" className="admin-link" onClick={() => choose('')}>
             Remove photo
           </button>
         )}
@@ -63,7 +79,7 @@ export default function ImageField({ value, photos }) {
                   type="button"
                   aria-label={photo.name}
                   aria-pressed={photo.url === src}
-                  onClick={() => setSrc(photo.url)}
+                  onClick={() => choose(photo.url)}
                 >
                   <img src={photo.url} alt="" loading="lazy" />
                 </button>

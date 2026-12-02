@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { requireUser } from '../../lib/admin/auth';
 import { clean, colors, getChapter, languages, readContent } from '../../lib/admin/fields';
 import { usedPhotos } from '../../lib/admin/photos';
+import { readCrop } from '../../lib/crop';
 import { HOME_TAG } from '../../lib/home-data';
 import { imageBucket, isAllowedImage, photoUrl } from '../../lib/supabase/config';
 import { createClient } from '../../lib/supabase/server';
@@ -37,7 +38,8 @@ export async function signOut() {
 function readImage(formData) {
   const image = clean(formData.get('image'));
   if (image && !isAllowedImage(image)) return { error: 'This photo address is not allowed. Please choose a photo again.' };
-  return { image: image || null };
+  // No photo = no framing
+  return { image: image || null, crop: image ? readCrop(formData.get('crop')) : null };
 }
 
 export async function saveChapter(key, _state, formData) {
@@ -52,9 +54,10 @@ export async function saveChapter(key, _state, formData) {
     row[`content_${code}`] = content;
   }
   if (chapter.image) {
-    const { image, error } = readImage(formData);
+    const { image, crop, error } = readImage(formData);
     if (error) return fail(error);
     row.image = image;
+    row.image_crop = crop;
   }
 
   const { data, error } = await supabase.from('home_chapters').update(row).eq('key', chapter.key).select('key');
@@ -82,9 +85,10 @@ export async function saveBusiness(slug, _state, formData) {
   if (!Number.isInteger(row.sort_order) || row.sort_order < 0 || row.sort_order > 999) return fail('Order must be a number from 0 to 999.');
   row.published = formData.get('published') === 'on';
 
-  const { image, error: imageError } = readImage(formData);
+  const { image, crop, error: imageError } = readImage(formData);
   if (imageError) return fail(imageError);
   row.cover = image;
+  row.cover_crop = crop;
 
   const { data, error } = await supabase.from('businesses').update(row).eq('slug', String(slug)).select('slug');
   if (error || data.length !== 1) {

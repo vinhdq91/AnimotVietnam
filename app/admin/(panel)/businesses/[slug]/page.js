@@ -4,6 +4,7 @@ import EditForm from '../../../../../components/admin/EditForm';
 import ImageField from '../../../../../components/admin/ImageField';
 import { requireUser } from '../../../../../lib/admin/auth';
 import { colors, languages } from '../../../../../lib/admin/fields';
+import { photoShapes } from '../../../../../lib/crop';
 import { listPhotos } from '../../../../../lib/admin/photos';
 import { saveBusiness } from '../../../actions';
 
@@ -25,7 +26,7 @@ export default async function EditBusiness({ params }) {
       </Link>
       <h1>{row.title_vi}</h1>
       <EditForm action={saveBusiness.bind(null, slug)}>
-        <ImageField value={row.cover} photos={photos} />
+        <ImageField value={row.cover} crop={row.cover_crop} photos={photos} shapes={photoShapes.story} />
 
         <div className="admin-languages">
           {languages.map(({ code, name }) => (

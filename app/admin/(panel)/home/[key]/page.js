@@ -29,7 +29,7 @@ export default async function EditChapter({ params }) {
       <h1>{chapter.name}</h1>
       {chapter.note && <p className="admin-muted">{chapter.note}</p>}
       <EditForm action={saveChapter.bind(null, key)}>
-        {chapter.image && <ImageField value={row.image} photos={photos} />}
+        {chapter.image && <ImageField value={row.image} crop={row.image_crop} photos={photos} shapes={chapter.image} />}
         <ChapterFields chapter={chapter} row={row} />
       </EditForm>
     </>

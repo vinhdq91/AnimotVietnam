@@ -2,11 +2,13 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
+import { cropStyle } from '../lib/crop';
 
 // A photo that fills its box. If the file is missing, a soft placeholder shows instead,
 // so the page still looks right before the real photos are added.
 // The parent decides the size and shape (see .photo in globals.css).
-export default function Photo({ src, alt = '', className = '', sizes = '100vw', preload = false }) {
+// `crop` (set in Admin) decides which part of the photo stays in view.
+export default function Photo({ src, alt = '', className = '', sizes = '100vw', preload = false, crop = null }) {
   const [failed, setFailed] = useState(!src);
   const imgRef = useRef(null);
 
@@ -30,6 +32,7 @@ export default function Photo({ src, alt = '', className = '', sizes = '100vw', 
           fill
           sizes={sizes}
           preload={preload}
+          style={cropStyle(crop)}
           onError={() => setFailed(true)}
         />
       )}

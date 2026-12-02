@@ -26,7 +26,7 @@ export default function Hero({ t }) {
         </div>
 
         <div className="hero-media hero-anim" style={{ '--d': '200ms' }}>
-          <Photo src={t.image} alt={t.imageAlt} className="hero-photo" sizes="(max-width: 900px) 100vw, 55vw" preload />
+          <Photo src={t.image} alt={t.imageAlt} crop={t.imageCrop} className="hero-photo" sizes="(max-width: 900px) 100vw, 55vw" preload />
         </div>
       </div>
     </section>

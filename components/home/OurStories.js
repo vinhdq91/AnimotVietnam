@@ -21,7 +21,7 @@ export default function OurStories({ t, lang }) {
               href={`/${lang}/stories/${item.slug}`}
               className={`story-card reveal story-${item.color} ${i % 2 ? 'arch-right' : 'arch-left'}`}
             >
-              <Photo src={item.image} alt={item.title} className="story-photo" sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 25vw" />
+              <Photo src={item.image} alt={item.title} crop={item.imageCrop} className="story-photo" sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 25vw" />
               <div className="story-panel">
                 <h3>{item.title}</h3>
                 <p>{item.text}</p>
