@@ -1,8 +1,10 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import BlockList from '../../../../../components/admin/BlockList';
 import EditForm from '../../../../../components/admin/EditForm';
 import ImageField from '../../../../../components/admin/ImageField';
 import { requireUser } from '../../../../../lib/admin/auth';
+import { blockSummary, blockTypeList, blockTypes } from '../../../../../lib/admin/blocks';
 import { colors, languages } from '../../../../../lib/admin/fields';
 import { photoShapes } from '../../../../../lib/crop';
 import { listPhotos } from '../../../../../lib/admin/photos';
@@ -12,11 +14,13 @@ export default async function EditBusiness({ params }) {
   const { slug } = await params;
   const { supabase } = await requireUser();
 
-  const [{ data: row, error }, photos] = await Promise.all([
+  const [{ data: row, error }, photos, { data: blocks, error: blocksError }] = await Promise.all([
     supabase.from('businesses').select('*').eq('slug', slug).maybeSingle(),
     listPhotos(supabase),
+    supabase.from('story_blocks').select('*').eq('business_slug', slug).order('sort_order').order('id'),
   ]);
   if (error) throw error;
+  if (blocksError) throw blocksError;
   if (!row) notFound();
 
   return (
@@ -25,6 +29,12 @@ export default async function EditBusiness({ params }) {
         ← Content
       </Link>
       <h1>{row.title_vi}</h1>
+      <p className="admin-muted">
+        The card on the homepage, and the top of the story page.{' '}
+        <a href={`/vi/stories/${slug}`} target="_blank" rel="noopener noreferrer">
+          View the story page
+        </a>
+      </p>
       <EditForm action={saveBusiness.bind(null, slug)}>
         <ImageField value={row.cover} crop={row.cover_crop} photos={photos} shapes={photoShapes.story} />
 
@@ -62,6 +72,19 @@ export default async function EditBusiness({ params }) {
           </label>
         </div>
       </EditForm>
+
+      <h2 id="story">Story page</h2>
+      <p className="admin-muted">The blocks below the top of the page, in this order. New blocks start hidden.</p>
+      <BlockList
+        slug={slug}
+        types={blockTypeList}
+        blocks={blocks.map((block) => ({
+          id: block.id,
+          visible: block.visible,
+          typeName: blockTypes[block.type]?.name ?? block.type,
+          summary: blockSummary(block),
+        }))}
+      />
     </>
   );
 }

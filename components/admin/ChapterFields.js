@@ -17,20 +17,20 @@ function Field({ field, name, value }) {
   }
 
   const text = toFormText(field, value);
-  const rows = { lines: 2, textarea: 4, paragraphs: 12 }[field.type];
+  const rows = { lines: 2, textarea: 4, paragraphs: 12, items: 14 }[field.type];
   return (
     <label className="admin-field">
       <span>{field.label}</span>
       {rows ? (
-        <textarea name={name} defaultValue={text} rows={rows} required />
+        <textarea name={name} defaultValue={text} rows={rows} required={!field.optional} />
       ) : (
-        <input name={name} defaultValue={text} required />
+        <input name={name} defaultValue={text} required={!field.optional} />
       )}
     </label>
   );
 }
 
-// Vietnamese and English side by side
+// Vietnamese and English side by side. `chapter` is anything with a list of `fields`.
 export default function ChapterFields({ chapter, row }) {
   return (
     <div className="admin-languages">

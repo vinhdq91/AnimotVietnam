@@ -13,6 +13,7 @@ export default function PanelLayout({ children }) {
           <nav aria-label="Admin">
             <Link href="/admin">Content</Link>
             <Link href="/admin/photos">Photos</Link>
+            <Link href="/admin/newsletter">Newsletter</Link>
             <a href="/vi" target="_blank" rel="noopener noreferrer">
               View site
             </a>

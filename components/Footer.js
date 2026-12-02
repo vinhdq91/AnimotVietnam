@@ -2,12 +2,21 @@ import Link from 'next/link';
 import Logo from './Logo';
 import { FacebookIcon, InstagramIcon, TikTokIcon, ChatIcon } from './Icons';
 import { company } from '../lib/content';
+import NewsletterForm from './NewsletterForm';
 
 export default function Footer({ lang, t }) {
   const f = t.footer;
 
   return (
     <footer className="site-footer">
+      <div className="container footer-newsletter">
+        <div>
+          <h2 className="footer-newsletter-title">{f.newsletter.title}</h2>
+          <p>{f.newsletter.text}</p>
+        </div>
+        <NewsletterForm lang={lang} t={f.newsletter} />
+      </div>
+
       <div className="container footer-grid">
         <div className="footer-brand">
           <Logo href={`/${lang}`} src={company.logoLight} className="logo-light" />
