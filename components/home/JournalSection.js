@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Photo from '../Photo';
 import PostCard from '../journal/PostCard';
 import { ArrowIcon } from '../Icons';
+import { localePath } from '../../lib/i18n';
 
 // Chapter 3: Journal (the emphasized section). The featured post + the next 3.
 // Texts come from the homepage chapter; posts from the Journal (lib/journal.js).
@@ -17,7 +18,7 @@ export default function JournalSection({ t, lang, featured, posts }) {
         </header>
 
         {featured && (
-          <Link href={`/${lang}/journal/${featured.slug}`} className="journal-featured reveal">
+          <Link href={localePath(lang, `/journal/${featured.slug}`)} className="journal-featured reveal">
             <Photo
               src={featured.image}
               alt={featured.title}
@@ -48,7 +49,7 @@ export default function JournalSection({ t, lang, featured, posts }) {
         )}
 
         <div className="journal-all reveal">
-          <Link href={`/${lang}/journal`} className="btn btn-outline">
+          <Link href={localePath(lang, '/journal')} className="btn btn-outline">
             {t.allLabel}
           </Link>
         </div>

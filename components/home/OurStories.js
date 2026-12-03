@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Photo from '../Photo';
 import { ArrowIcon } from '../Icons';
+import { localePath } from '../../lib/i18n';
 
 // Chapter 2: the 4 businesses, as arch cards (like "The Collections" in the reference)
 export default function OurStories({ t, lang }) {
@@ -18,7 +19,7 @@ export default function OurStories({ t, lang }) {
           {t.items.map((item, i) => (
             <Link
               key={item.slug}
-              href={`/${lang}/stories/${item.slug}`}
+              href={localePath(lang, `/stories/${item.slug}`)}
               className={`story-card reveal story-${item.color} ${i % 2 ? 'arch-right' : 'arch-left'}`}
             >
               <Photo src={item.image} alt={item.title} crop={item.imageCrop} className="story-photo" sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 25vw" />

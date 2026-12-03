@@ -1,11 +1,12 @@
 import Link from 'next/link';
 import Photo from '../Photo';
 import { ArrowIcon } from '../Icons';
+import { localePath } from '../../lib/i18n';
 
 // One post in a list: photo, label, date, title, intro
 export default function PostCard({ post, lang, readMore, showExcerpt = true }) {
   return (
-    <Link href={`/${lang}/journal/${post.slug}`} className="journal-card reveal">
+    <Link href={localePath(lang, `/journal/${post.slug}`)} className="journal-card reveal">
       <Photo src={post.image} alt={post.title} crop={post.imageCrop} className="journal-photo" sizes="(max-width: 900px) 100vw, 33vw" />
       <p className="kicker">
         {post.kicker}

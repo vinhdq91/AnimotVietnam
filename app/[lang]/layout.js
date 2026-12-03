@@ -6,7 +6,7 @@ import { fontVariables } from '../../lib/fonts';
 import { company, ui } from '../../lib/content';
 import '../globals.css';
 
-// Only /vi and /en exist. Any other language in the URL shows "not found" (see notFound() below).
+// Only vi and en exist (Vietnamese is served at the root by proxy.js). Any other language in the URL shows "not found" (see notFound() below).
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
 }

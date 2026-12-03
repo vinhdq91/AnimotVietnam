@@ -15,7 +15,7 @@ export default function PanelLayout({ children }) {
             <Link href="/admin/journal">Journal</Link>
             <Link href="/admin/photos">Photos</Link>
             <Link href="/admin/newsletter">Newsletter</Link>
-            <a href="/vi" target="_blank" rel="noopener noreferrer">
+            <a href="/" target="_blank" rel="noopener noreferrer">
               View site
             </a>
           </nav>

@@ -35,7 +35,7 @@ export default async function EditPost({ params }) {
       <h1>{post.title_vi}</h1>
       <p className="admin-muted">
         {post.published ? (
-          <a href={`/vi/journal/${post.slug}`} target="_blank" rel="noopener noreferrer">
+          <a href={`/journal/${post.slug}`} target="_blank" rel="noopener noreferrer">
             View the post
           </a>
         ) : (

@@ -6,7 +6,7 @@ import StoryBlock from '../../../../components/story/StoryBlock';
 import { ArrowIcon } from '../../../../components/Icons';
 import { ui } from '../../../../lib/content';
 import { getHome } from '../../../../lib/home-data';
-import { isLocale } from '../../../../lib/i18n';
+import { isLocale, localePath } from '../../../../lib/i18n';
 import { getPost, getPostSlugs } from '../../../../lib/journal';
 import { pageMetadata } from '../../../../lib/seo';
 
@@ -49,7 +49,7 @@ export default async function PostPage({ params }) {
       <header className="story-hero">
         <div className="blob blob-story" aria-hidden="true" />
         <div className="container story-hero-text">
-          <Link href={`/${lang}/journal`} className="story-back hero-anim">
+          <Link href={localePath(lang, '/journal')} className="story-back hero-anim">
             ← {t.back}
           </Link>
           <p className="kicker hero-anim" style={{ '--d': '80ms' }}>
@@ -93,7 +93,7 @@ export default async function PostPage({ params }) {
       {post.business && (
         <section className="sb post-related">
           <div className="container">
-            <Link href={`/${lang}/stories/${post.business.slug}`} className="post-related-card reveal">
+            <Link href={localePath(lang, `/stories/${post.business.slug}`)} className="post-related-card reveal">
               <Photo src={post.business.image} alt={post.business.title} crop={post.business.imageCrop} className="post-related-photo" sizes="240px" />
               <div>
                 <p className="kicker">{t.related}</p>

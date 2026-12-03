@@ -31,7 +31,7 @@ export default async function EditBusiness({ params }) {
       <h1>{row.title_vi}</h1>
       <p className="admin-muted">
         The card on the homepage, and the top of the story page.{' '}
-        <a href={`/vi/stories/${slug}`} target="_blank" rel="noopener noreferrer">
+        <a href={`/stories/${slug}`} target="_blank" rel="noopener noreferrer">
           View the story page
         </a>
       </p>

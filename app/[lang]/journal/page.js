@@ -6,7 +6,7 @@ import PostCard from '../../../components/journal/PostCard';
 import { ArrowIcon } from '../../../components/Icons';
 import { ui } from '../../../lib/content';
 import { getHome } from '../../../lib/home-data';
-import { isLocale } from '../../../lib/i18n';
+import { isLocale, localePath } from '../../../lib/i18n';
 import { getPosts, pickFeatured } from '../../../lib/journal';
 import { pageMetadata } from '../../../lib/seo';
 
@@ -50,7 +50,7 @@ export default async function JournalPage({ params }) {
         {!featured && <p className="journal-empty">{t.empty}</p>}
 
         {featured && (
-          <Link href={`/${lang}/journal/${featured.slug}`} className="journal-featured hero-anim" style={{ '--d': '250ms' }}>
+          <Link href={localePath(lang, `/journal/${featured.slug}`)} className="journal-featured hero-anim" style={{ '--d': '250ms' }}>
             <Photo src={featured.image} alt={featured.title} crop={featured.imageCrop} className="featured-photo" sizes="(max-width: 900px) 100vw, 60vw" preload />
             <div className="featured-panel no-thumb">
               <div className="featured-text">

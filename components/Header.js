@@ -6,23 +6,23 @@ import { usePathname } from 'next/navigation';
 import Logo from './Logo';
 import { ChatIcon, CloseIcon, MenuIcon } from './Icons';
 import { company } from '../lib/content';
-import { locales } from '../lib/i18n';
+import { localePath, locales } from '../lib/i18n';
 
 export default function Header({ lang, t }) {
   const [open, setOpen] = useState(false);
-  const pathname = usePathname() || `/${lang}`;
+  const pathname = usePathname() || localePath(lang);
 
-  // Same page in the other language: /vi/journal -> /en/journal
-  const rest = pathname.replace(/^\/(vi|en)(?=\/|$)/, '');
+  // Same page in the other language: /journal <-> /en/journal
+  const rest = pathname.replace(/^\/(vi|en)(?=\/|$)/, '').replace(/^\/$/, '');
 
   return (
     <header className={`site-header ${open ? 'is-open' : ''}`}>
       <div className="container header-inner">
-        <Logo href={`/${lang}`} src={company.logo} />
+        <Logo href={localePath(lang)} src={company.logo} />
 
         <nav className="main-nav" aria-label="Main">
           {t.nav.map((item) => (
-            <Link key={item.href} href={`/${lang}${item.href}`} onClick={() => setOpen(false)}>
+            <Link key={item.href} href={localePath(lang, item.href)} onClick={() => setOpen(false)}>
               {item.label}
             </Link>
           ))}
@@ -33,7 +33,7 @@ export default function Header({ lang, t }) {
             {locales.map((l) => (
               <Link
                 key={l}
-                href={`/${l}${rest}`}
+                href={localePath(l, rest)}
                 className={l === lang ? 'is-active' : ''}
                 aria-current={l === lang ? 'true' : undefined}
                 hrefLang={l}

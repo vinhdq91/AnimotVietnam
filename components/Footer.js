@@ -3,6 +3,7 @@ import Logo from './Logo';
 import { FacebookIcon, InstagramIcon, TikTokIcon, ChatIcon } from './Icons';
 import { company } from '../lib/content';
 import NewsletterForm from './NewsletterForm';
+import { localePath } from '../lib/i18n';
 
 export default function Footer({ lang, t }) {
   const f = t.footer;
@@ -19,7 +20,7 @@ export default function Footer({ lang, t }) {
 
       <div className="container footer-grid">
         <div className="footer-brand">
-          <Logo href={`/${lang}`} src={company.logoLight} className="logo-light" />
+          <Logo href={localePath(lang)} src={company.logoLight} className="logo-light" />
           <p>{f.blurb}</p>
         </div>
 
@@ -28,7 +29,7 @@ export default function Footer({ lang, t }) {
           <ul className="footer-links">
             {t.nav.map((item) => (
               <li key={item.href}>
-                <Link href={`/${lang}${item.href}`}>{item.label}</Link>
+                <Link href={localePath(lang, item.href)}>{item.label}</Link>
               </li>
             ))}
           </ul>
