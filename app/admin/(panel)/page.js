@@ -26,6 +26,7 @@ export default async function AdminHome() {
       </ul>
 
       <h2>Businesses</h2>
+      <p className="admin-muted">In the order of the website. The first one is shown large on the homepage. Change the order with the “Order” number on each business.</p>
       <ul className="admin-list">
         {businesses.map((b) => (
           <li key={b.slug}>

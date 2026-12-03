@@ -10,7 +10,7 @@ export const metadata = {
 
 export default function AdminRootLayout({ children }) {
   return (
-    <html lang="en" className={fontVariables}>
+    <html lang="en" className={fontVariables} suppressHydrationWarning>
       <body className="admin">{children}</body>
     </html>
   );

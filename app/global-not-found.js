@@ -13,7 +13,7 @@ export const metadata = {
 
 export default function GlobalNotFound() {
   return (
-    <html lang="vi" className={fontVariables}>
+    <html lang="vi" className={fontVariables} suppressHydrationWarning>
       <body>
         <main className="not-found">
           <div className="blob blob-not-found" aria-hidden="true" />

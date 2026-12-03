@@ -22,7 +22,7 @@ export default async function LangLayout({ children, params }) {
   const t = ui[lang];
 
   return (
-    <html lang={lang} className={fontVariables}>
+    <html lang={lang} className={fontVariables} suppressHydrationWarning>
       <body>
         <a className="skip-link" href="#main">
           {t.skip}
