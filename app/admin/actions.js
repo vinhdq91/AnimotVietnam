@@ -8,6 +8,7 @@ import { clean, colors, getChapter, languages, readContent } from '../../lib/adm
 import { usedPhotos } from '../../lib/admin/photos';
 import { readCrop } from '../../lib/crop';
 import { HOME_TAG } from '../../lib/home-data';
+import { JOURNAL_TAG } from '../../lib/journal';
 import { safeLink, youtubeId } from '../../lib/links';
 import { STORY_TAG } from '../../lib/stories';
 import { imageBucket, isAllowedImage, photoUrl } from '../../lib/supabase/config';
@@ -103,28 +104,46 @@ export async function saveBusiness(slug, _state, formData) {
   return saved();
 }
 
-// ---------- Story page blocks ----------
+// ---------- Blocks (story pages and journal posts) ----------
 
-export async function addBlock(slug, type) {
+// A block belongs to a business page ('business:<slug>') or a journal post ('post:<id>')
+function readParent(parent) {
+  const [kind, ...rest] = String(parent).split(':');
+  const id = rest.join(':');
+  if (kind === 'business' && id) return { column: 'business_slug', id, page: `/admin/businesses/${id}` };
+  if (kind === 'post' && id) return { column: 'post_id', id, page: `/admin/journal/${id}` };
+  return null;
+}
+
+const parentOf = (block) =>
+  block.post_id ? readParent(`post:${block.post_id}`) : readParent(`business:${block.business_slug}`);
+
+function refreshPublic() {
+  updateTag(STORY_TAG);
+  updateTag(JOURNAL_TAG);
+}
+
+export async function addBlock(parent, type) {
   const { supabase } = await requireUser();
-  if (!blockTypes[type]) return fail('Unknown block type.');
+  const owner = readParent(parent);
+  if (!owner || !blockTypes[type]) return fail('Unknown block type.');
 
   const { data: last } = await supabase
     .from('story_blocks')
     .select('sort_order')
-    .eq('business_slug', String(slug))
+    .eq(owner.column, owner.id)
     .order('sort_order', { ascending: false })
     .limit(1);
   const { data, error } = await supabase
     .from('story_blocks')
-    .insert({ business_slug: String(slug), type, sort_order: (last?.[0]?.sort_order ?? 0) + 10, visible: false })
+    .insert({ [owner.column]: owner.id, type, sort_order: (last?.[0]?.sort_order ?? 0) + 10, visible: false })
     .select('id')
     .single();
   if (error) {
     console.error('Add block:', error);
     return fail('Could not add the block. Please try again.');
   }
-  redirect(`/admin/businesses/${slug}/blocks/${data.id}`);
+  redirect(`${owner.page}/blocks/${data.id}`);
 }
 
 export async function saveBlock(id, _state, formData) {
@@ -171,19 +190,20 @@ export async function saveBlock(id, _state, formData) {
     console.error('Save block:', error);
     return fail('Not saved. Please try again.');
   }
-  updateTag(STORY_TAG);
+  refreshPublic();
   return saved();
 }
 
 export async function moveBlock(id, direction) {
   const { supabase } = await requireUser();
-  const { data: block } = await supabase.from('story_blocks').select('id, business_slug').eq('id', String(id)).maybeSingle();
+  const { data: block } = await supabase.from('story_blocks').select('id, business_slug, post_id').eq('id', String(id)).maybeSingle();
   if (!block) return fail('This block no longer exists.');
+  const owner = parentOf(block);
 
   const { data: page, error } = await supabase
     .from('story_blocks')
     .select('id')
-    .eq('business_slug', block.business_slug)
+    .eq(owner.column, owner.id)
     .order('sort_order')
     .order('id');
   if (error) return fail('Could not move the block. Please try again.');
@@ -199,7 +219,7 @@ export async function moveBlock(id, direction) {
     ids.map((blockId, i) => supabase.from('story_blocks').update({ sort_order: (i + 1) * 10 }).eq('id', blockId)),
   );
   if (results.some((result) => result.error)) return fail('Could not move the block. Please try again.');
-  updateTag(STORY_TAG);
+  refreshPublic();
   refresh();
   return { ok: true };
 }
@@ -208,7 +228,7 @@ export async function setBlockVisible(id, visible) {
   const { supabase } = await requireUser();
   const { data, error } = await supabase.from('story_blocks').update({ visible: Boolean(visible) }).eq('id', String(id)).select('id');
   if (error || data.length !== 1) return fail('Could not change the block. Please try again.');
-  updateTag(STORY_TAG);
+  refreshPublic();
   refresh();
   return { ok: true };
 }
@@ -217,9 +237,78 @@ export async function deleteBlock(id) {
   const { supabase } = await requireUser();
   const { data, error } = await supabase.from('story_blocks').delete().eq('id', String(id)).select('id');
   if (error || data.length !== 1) return fail('Could not delete the block. Please try again.');
-  updateTag(STORY_TAG);
+  refreshPublic();
   refresh();
   return { ok: true };
+}
+
+// ---------- Journal posts ----------
+
+const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+export async function createPost() {
+  const { supabase } = await requireUser();
+  const { data, error } = await supabase
+    .from('journal_posts')
+    .insert({ slug: `bai-viet-moi-${crypto.randomUUID().slice(0, 6)}`, title_vi: 'Bài viết mới', title_en: 'New post' })
+    .select('id')
+    .single();
+  if (error) {
+    console.error('Create post:', error);
+    return fail('Could not create the post. Please try again.');
+  }
+  redirect(`/admin/journal/${data.id}`);
+}
+
+export async function savePost(id, _state, formData) {
+  const { supabase } = await requireUser();
+
+  const row = {};
+  for (const { code, name } of languages) {
+    row[`title_${code}`] = clean(formData.get(`title_${code}`));
+    row[`kicker_${code}`] = clean(formData.get(`kicker_${code}`));
+    row[`excerpt_${code}`] = clean(formData.get(`excerpt_${code}`));
+    if (!row[`title_${code}`]) return fail(`${name}: please fill in the title.`);
+  }
+
+  row.slug = clean(formData.get('slug')).toLowerCase();
+  if (!SLUG.test(row.slug)) return fail('Address: use only small letters a–z, numbers and dashes, like "xuong-hoi-an".');
+
+  row.published_at = clean(formData.get('published_at'));
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(row.published_at) || Number.isNaN(Date.parse(row.published_at))) return fail('Please choose a date.');
+
+  row.business_slug = clean(formData.get('business_slug')) || null;
+  row.published = formData.get('published') === 'on';
+  row.featured = formData.get('featured') === 'on';
+
+  const { image, crop, error: imageError } = readImage(formData);
+  if (imageError) return fail(imageError);
+  row.cover = image;
+  row.cover_crop = crop;
+  const thumb = clean(formData.get('thumb'));
+  if (thumb && !isAllowedImage(thumb)) return fail('The small photo is not allowed. Please choose it again.');
+  row.thumb = thumb || null;
+
+  const { data, error } = await supabase.from('journal_posts').update(row).eq('id', String(id)).select('id');
+  if (error?.code === '23505') return fail('Another post already uses this address. Please change it.');
+  if (error?.code === '23503') return fail('Please choose the related story again.');
+  if (error || data.length !== 1) {
+    console.error('Save post:', error);
+    return fail('Not saved. Please try again.');
+  }
+  // Only one featured post at a time
+  if (row.featured) await supabase.from('journal_posts').update({ featured: false }).neq('id', String(id)).eq('featured', true);
+  refreshPublic();
+  updateTag(HOME_TAG);
+  return saved();
+}
+
+export async function deletePost(id) {
+  const { supabase } = await requireUser();
+  const { data, error } = await supabase.from('journal_posts').delete().eq('id', String(id)).select('id');
+  if (error || data.length !== 1) return fail('Could not delete the post. Please try again.');
+  refreshPublic();
+  redirect('/admin/journal');
 }
 
 // ---------- Newsletter ----------

@@ -1570,6 +1570,133 @@ a:hover .text-link svg {
   }
 }
 
+/* ---------- Journal pages ---------- */
+
+.featured-panel.no-thumb {
+  grid-template-columns: 1fr;
+}
+
+.featured-text h2 {
+  font-size: clamp(1.7rem, 2.6vw, 2.3rem);
+  margin-bottom: 14px;
+}
+
+.post-date {
+  color: var(--muted);
+  letter-spacing: 0.08em;
+}
+
+.journal-card-excerpt {
+  margin: -6px 0 16px;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.journal-hero {
+  padding-bottom: clamp(24px, 4vw, 40px);
+}
+
+.journal-page-body {
+  padding-bottom: clamp(72px, 10vw, 128px);
+}
+
+.journal-empty {
+  padding: 48px 0;
+  color: var(--muted);
+  font-size: 1.1rem;
+}
+
+.journal-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: clamp(40px, 5vw, 56px);
+}
+
+.journal-filters button {
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.journal-filters button[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--cream);
+}
+
+.journal-item[hidden] {
+  display: none;
+}
+
+.journal-item > .journal-card {
+  height: 100%;
+}
+
+.post-title {
+  font-size: clamp(2.2rem, 5vw, 4.2rem);
+  line-height: 1.1;
+  text-transform: none;
+}
+
+.post-hero-photo {
+  aspect-ratio: 16 / 9;
+  border-radius: 28px;
+}
+
+.post-related-card {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 48px);
+  padding: clamp(20px, 3vw, 32px);
+  border-radius: 28px;
+  background: var(--cream-deep);
+}
+
+.post-related-photo {
+  aspect-ratio: 1;
+  border-radius: 120px 16px 16px 16px;
+}
+
+.post-related-card h2 {
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+  margin-bottom: 10px;
+}
+
+.post-related-card p:not(.kicker) {
+  color: var(--muted);
+}
+
+.post-related-card .kicker,
+.post-related-card .text-link {
+  color: var(--story);
+}
+
+.post-related-card:hover .photo img {
+  transform: scale(1.05);
+}
+
+@media (max-width: 700px) {
+  .post-related-card {
+    grid-template-columns: 1fr;
+  }
+
+  .post-related-photo {
+    aspect-ratio: 4 / 3;
+  }
+
+  .post-hero-photo {
+    aspect-ratio: 4 / 3;
+  }
+}
+
 /* ---------- Scroll reveal ----------
    Pure CSS: sections fade up as they scroll into view.
    Browsers without support simply show everything. */

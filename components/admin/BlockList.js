@@ -4,8 +4,9 @@ import { useState, useTransition } from 'react';
 import Link from 'next/link';
 import { addBlock, deleteBlock, moveBlock, setBlockVisible } from '../../app/admin/actions';
 
-// The blocks of one story page: open, move, show/hide, delete, add.
-export default function BlockList({ slug, blocks, types }) {
+// The blocks of a story page or journal post: open, move, show/hide, delete, add.
+// `parent` is 'business:<slug>' or 'post:<id>'; `editBase` is where a block opens.
+export default function BlockList({ parent, editBase, blocks, types }) {
   const [pending, start] = useTransition();
   const [message, setMessage] = useState('');
   const [newType, setNewType] = useState(types[0].type);
@@ -30,7 +31,7 @@ export default function BlockList({ slug, blocks, types }) {
         {blocks.map((block, i) => (
           <li key={block.id} className={block.visible ? '' : 'is-hidden'}>
             <div className="admin-block-row">
-              <Link href={`/admin/businesses/${slug}/blocks/${block.id}`} className="admin-block-main">
+              <Link href={`${editBase}/${block.id}`} className="admin-block-main">
                 <span className="admin-tag">{block.typeName}</span>
                 <span>{block.summary}</span>
                 {!block.visible && <span className="admin-tag is-warn">Hidden</span>}
@@ -76,7 +77,7 @@ export default function BlockList({ slug, blocks, types }) {
             ))}
           </select>
         </label>
-        <button type="button" className="btn btn-outline btn-small" disabled={pending} onClick={() => run(() => addBlock(slug, newType))}>
+        <button type="button" className="btn btn-outline btn-small" disabled={pending} onClick={() => run(() => addBlock(parent, newType))}>
           Add
         </button>
       </div>

@@ -546,6 +546,16 @@
   margin-top: 6px;
 }
 
+.admin-field-wide {
+  flex: 1;
+  min-width: 260px;
+}
+
+.admin-form details summary {
+  cursor: pointer;
+  margin-bottom: 12px;
+}
+
 /* Newsletter table */
 
 .admin-table-wrap {

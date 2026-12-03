@@ -1,0 +1,41 @@
+import Link from 'next/link';
+import ChapterFields from './ChapterFields';
+import EditForm from './EditForm';
+import GalleryField from './GalleryField';
+import ImageField from './ImageField';
+import { saveBlock } from '../../app/admin/actions';
+import { blockTypes } from '../../lib/admin/blocks';
+import { listPhotos } from '../../lib/admin/photos';
+
+// The edit page of one block, for story pages and journal posts alike
+export default async function BlockEditor({ supabase, block, back, backLabel }) {
+  const def = blockTypes[block.type];
+  const photos = def.image || def.gallery ? await listPhotos(supabase) : [];
+
+  return (
+    <>
+      <Link href={back} className="admin-back">
+        ← {backLabel}
+      </Link>
+      <h1>{def.name}</h1>
+      {def.note && <p className="admin-muted">{def.note}</p>}
+
+      <EditForm action={saveBlock.bind(null, block.id)}>
+        <label className="admin-check">
+          <input name="visible" type="checkbox" defaultChecked={block.visible} /> Show on the page
+        </label>
+
+        {def.image && <ImageField value={block.image} crop={block.image_crop} photos={photos} shapes={def.image} />}
+        {def.gallery && <GalleryField value={block.gallery} photos={photos} />}
+        {def.url && (
+          <label className="admin-field">
+            <span>{def.url.label}</span>
+            <input name="url" type="url" defaultValue={block.url ?? ''} placeholder={def.url.hint} required={def.url.required} />
+          </label>
+        )}
+
+        <ChapterFields chapter={def} row={block} />
+      </EditForm>
+    </>
+  );
+}

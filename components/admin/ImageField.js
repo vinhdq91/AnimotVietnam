@@ -8,7 +8,7 @@ import { uploadPhoto } from './upload';
 
 // Choose the photo of a chapter or business (upload a new one, or pick from the library),
 // then frame it in the shapes it has on the website.
-export default function ImageField({ value, crop: savedCrop, photos, shapes }) {
+export default function ImageField({ value, crop: savedCrop, photos, shapes, name = 'image', cropName = 'crop' }) {
   const [src, setSrc] = useState(value ?? '');
   const [crop, setCrop] = useState(readCrop(savedCrop));
   const [library, setLibrary] = useState(photos);
@@ -48,10 +48,14 @@ export default function ImageField({ value, crop: savedCrop, photos, shapes }) {
 
   return (
     <div className="admin-image">
-      <input ref={hidden} type="hidden" name="image" value={src} />
-      <input type="hidden" name="crop" value={crop ? JSON.stringify(crop) : ''} />
+      <input ref={hidden} type="hidden" name={name} value={src} />
+      {shapes && <input type="hidden" name={cropName} value={crop ? JSON.stringify(crop) : ''} />}
 
-      {src ? (
+      {src && !shapes ? (
+        <div className="admin-image-preview">
+          <img src={src} alt="" />
+        </div>
+      ) : src ? (
         <CropEditor src={src} crop={crop} onChange={(next) => setCrop(readCrop(next))} shapes={shapes} />
       ) : (
         <div className="admin-image-preview">

@@ -76,7 +76,8 @@ export default async function EditBusiness({ params }) {
       <h2 id="story">Story page</h2>
       <p className="admin-muted">The blocks below the top of the page, in this order. New blocks start hidden.</p>
       <BlockList
-        slug={slug}
+        parent={`business:${slug}`}
+        editBase={`/admin/businesses/${slug}/blocks`}
         types={blockTypeList}
         blocks={blocks.map((block) => ({
           id: block.id,
