@@ -462,7 +462,8 @@ a:hover .text-link svg {
 
 .hero {
   position: relative;
-  overflow: hidden;
+  /* clip, not hidden: hidden would make this a scroll area and stop the scroll animations inside */
+  overflow: clip;
   padding: clamp(32px, 5vw, 64px) 0 clamp(56px, 8vw, 96px);
 }
 
@@ -597,7 +598,8 @@ a:hover .text-link svg {
 /* ---------- Chapter 2: Our stories (arch cards) ---------- */
 
 .stories {
-  overflow: hidden;
+  /* clip, not hidden: hidden would make this a scroll area and stop the scroll animations inside */
+  overflow: clip;
 }
 
 .blob-stories {
@@ -847,7 +849,8 @@ a:hover .text-link svg {
 /* ---------- Chapter 3: Journal ---------- */
 
 .journal {
-  overflow: hidden;
+  /* clip, not hidden: hidden would make this a scroll area and stop the scroll animations inside */
+  overflow: clip;
 }
 
 .blob-journal {
@@ -1368,7 +1371,8 @@ a:hover .text-link svg {
 
 .story-hero {
   position: relative;
-  overflow: hidden;
+  /* clip, not hidden: hidden would make this a scroll area and stop the scroll animations inside */
+  overflow: clip;
   padding: clamp(32px, 5vw, 64px) 0 clamp(40px, 6vw, 72px);
 }
 
@@ -1830,14 +1834,78 @@ a:hover .text-link svg {
 }
 
 /* ---------- Scroll reveal ----------
-   Pure CSS: sections fade up as they scroll into view.
-   Browsers without support simply show everything. */
+   Pure CSS, no JavaScript: boxes rise into place as they scroll into view.
+   Only opacity, translate and scale change, which the browser animates on the
+   graphics card, so scrolling stays smooth. Browsers without support, and people
+   who turn off motion, simply see everything in place.
+
+   --rise        how far a box travels up
+   --rise-scale  how small it starts
+   --stagger     0, 1, 2… boxes side by side arrive one after another */
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 var(--rise, 70px);
+    scale: var(--rise-scale, 0.96);
+  }
+  to {
+    opacity: 1;
+    translate: none;
+    scale: none;
+  }
+}
 
 @supports (animation-timeline: view()) {
   .reveal {
-    animation: fade-up linear both;
+    animation: rise linear both;
     animation-timeline: view();
-    animation-range: entry 0% entry 35%;
+    animation-range: entry calc(var(--stagger, 0) * 10%) entry calc(40% + var(--stagger, 0) * 10%);
+  }
+
+  /* the large first business card: a longer, slower rise */
+  .story-lead-card.reveal {
+    --rise: 110px;
+    --rise-scale: 0.94;
+    animation-range: entry 0% entry 55%;
+  }
+
+  /* section titles: a shorter rise, so text stays easy to read */
+  .section-head.reveal {
+    --rise: 36px;
+    --rise-scale: 1;
+  }
+
+  /* cards in a row of 3 */
+  :is(.story-grid, .journal-grid, .other-stories-grid, .sb-gallery-grid) > :nth-child(3n + 2),
+  :is(.story-grid, .journal-grid, .other-stories-grid, .sb-gallery-grid) > :nth-child(3n + 2) > .reveal {
+    --stagger: 1;
+  }
+
+  :is(.story-grid, .journal-grid, .other-stories-grid, .sb-gallery-grid) > :nth-child(3n + 3),
+  :is(.story-grid, .journal-grid, .other-stories-grid, .sb-gallery-grid) > :nth-child(3n + 3) > .reveal {
+    --stagger: 2;
+  }
+
+  /* "How we work" steps and "what we offer" items: rows of 4 */
+  :is(.process-steps, .sb-offer-grid) > :nth-child(4n + 2) {
+    --stagger: 1;
+  }
+
+  :is(.process-steps, .sb-offer-grid) > :nth-child(4n + 3) {
+    --stagger: 2;
+  }
+
+  :is(.process-steps, .sb-offer-grid) > :nth-child(4n + 4) {
+    --stagger: 3;
+  }
+
+  /* on phones everything is one column: no waiting */
+  @media (max-width: 760px) {
+    .reveal {
+      --stagger: 0 !important;
+      --rise: 50px;
+    }
   }
 }
 

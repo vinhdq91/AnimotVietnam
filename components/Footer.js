@@ -10,7 +10,7 @@ export default function Footer({ lang, t }) {
 
   return (
     <footer className="site-footer">
-      <div className="container footer-newsletter">
+      <div className="container footer-newsletter reveal">
         <div>
           <h2 className="footer-newsletter-title">{f.newsletter.title}</h2>
           <p>{f.newsletter.text}</p>
