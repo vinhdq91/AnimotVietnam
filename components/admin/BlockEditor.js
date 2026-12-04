@@ -3,6 +3,7 @@ import ChapterFields from './ChapterFields';
 import EditForm from './EditForm';
 import GalleryField from './GalleryField';
 import ImageField from './ImageField';
+import ValuesField from './ValuesField';
 import { saveBlock } from '../../app/admin/actions';
 import { blockTypes } from '../../lib/admin/blocks';
 import { listPhotos } from '../../lib/admin/photos';
@@ -10,7 +11,7 @@ import { listPhotos } from '../../lib/admin/photos';
 // The edit page of one block, for story pages and journal posts alike
 export default async function BlockEditor({ supabase, block, back, backLabel }) {
   const def = blockTypes[block.type];
-  const photos = def.image || def.gallery ? await listPhotos(supabase) : [];
+  const photos = def.image || def.gallery || def.values ? await listPhotos(supabase) : [];
 
   return (
     <>
@@ -35,6 +36,19 @@ export default async function BlockEditor({ supabase, block, back, backLabel }) 
         )}
 
         <ChapterFields chapter={def} row={block} />
+
+        {def.values && (
+          <ValuesField
+            photos={photos}
+            items={(block.content_vi?.items ?? []).map((item, i) => ({
+              image: block.gallery?.[i] || '',
+              title_vi: item?.title ?? '',
+              text_vi: item?.text ?? '',
+              title_en: block.content_en?.items?.[i]?.title ?? '',
+              text_en: block.content_en?.items?.[i]?.text ?? '',
+            }))}
+          />
+        )}
       </EditForm>
     </>
   );

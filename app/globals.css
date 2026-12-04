@@ -1623,6 +1623,106 @@ a:hover .text-link svg {
   background: var(--terracotta);
 }
 
+/* Values block: numbered values, each with an illustration that switches sides */
+
+.sb-values-head {
+  max-width: 720px;
+  margin: 0 auto clamp(40px, 6vw, 72px);
+  text-align: center;
+}
+
+.sb-values-intro {
+  margin: 0;
+  color: var(--muted);
+  font-size: 1.08rem;
+}
+
+.sb-values-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: clamp(48px, 7vw, 96px);
+}
+
+.sb-value {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(32px, 6vw, 88px);
+}
+
+.sb-value.is-flipped .sb-value-photo {
+  order: 2;
+}
+
+.sb-value-photo {
+  aspect-ratio: 1;
+  max-width: 480px;
+  width: 100%;
+  justify-self: center;
+  border-radius: 999px 999px 28px 28px;
+  background: var(--cream-deep);
+}
+
+.sb-value.is-flipped .sb-value-photo {
+  border-radius: 28px 28px 999px 999px;
+}
+
+/* until the illustration is added: a plain shape, no label */
+.sb-value-photo .photo-placeholder span {
+  display: none;
+}
+
+/* illustrations are shown whole, not cut to fit */
+.sb-value-photo img {
+  object-fit: contain;
+  padding: 8%;
+}
+
+.sb-value-text {
+  max-width: 480px;
+}
+
+.sb-value-number {
+  display: block;
+  margin-bottom: 8px;
+  font-family: var(--font-serif-stack);
+  font-size: clamp(3.4rem, 6vw, 5.2rem);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--story);
+  opacity: 0.9;
+}
+
+.sb-value-text h3 {
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+  line-height: 1.15;
+  margin-bottom: 14px;
+}
+
+.sb-value-text p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 1.05rem;
+}
+
+@media (max-width: 760px) {
+  .sb-value {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .sb-value.is-flipped .sb-value-photo {
+    order: 0;
+    border-radius: 999px 999px 28px 28px;
+  }
+
+  .sb-value-photo {
+    max-width: 320px;
+  }
+}
+
 /* More stories */
 
 .other-stories {

@@ -556,6 +556,55 @@
   margin-bottom: 12px;
 }
 
+/* Values block editor */
+
+.admin-values h2 {
+  margin-top: 8px;
+}
+
+.admin-values-list {
+  list-style: none;
+  margin: 16px 0 20px;
+  padding: 0;
+  display: grid;
+  gap: 20px;
+}
+
+.admin-value {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.admin-value-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.admin-value .admin-image {
+  grid-template-columns: 200px minmax(0, 1fr);
+}
+
+.admin-value .admin-image-preview {
+  aspect-ratio: 1;
+}
+
+.admin-value .admin-image-preview img {
+  object-fit: contain;
+}
+
+@media (max-width: 760px) {
+  .admin-value .admin-image {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Newsletter table */
 
 .admin-table-wrap {

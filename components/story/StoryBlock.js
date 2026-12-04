@@ -88,6 +88,32 @@ export default function StoryBlock({ block, lang, t, business, flip }) {
         </section>
       );
 
+    case 'values':
+      return (
+        <section className="sb sb-values">
+          <div className="container">
+            <header className="sb-values-head reveal">
+              {block.title && <h2 className="sb-title sb-center">{block.title}</h2>}
+              {block.intro && <p className="sb-values-intro">{block.intro}</p>}
+            </header>
+            <ol className="sb-values-list">
+              {block.items.map((item, i) => (
+                <li key={i} className={`sb-value ${i % 2 ? 'is-flipped' : ''}`}>
+                  <Photo src={item.image} alt={item.title} className="sb-value-photo reveal" sizes="(max-width: 760px) 100vw, 40vw" />
+                  <div className="sb-value-text reveal">
+                    <span className="sb-value-number" aria-hidden="true">
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
+                    <h3>{item.title}</h3>
+                    {item.text && <p>{item.text}</p>}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      );
+
     case 'offer':
       return (
         <section className="sb sb-offer">
