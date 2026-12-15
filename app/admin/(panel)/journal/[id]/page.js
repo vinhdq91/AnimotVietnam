@@ -12,7 +12,7 @@ import { photoShapes } from '../../../../../lib/crop';
 import { savePost } from '../../../actions';
 
 // Journal posts use the story blocks, minus the ones that only make sense on a business page
-const postBlockTypes = blockTypeList.filter((t) => t.type !== 'offer');
+const postBlockTypes = blockTypeList.filter((t) => !['offer', 'pillars', 'products'].includes(t.type));
 
 export default async function EditPost({ params }) {
   const { id } = await params;

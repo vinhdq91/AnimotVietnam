@@ -4,9 +4,10 @@ import { useEffect, useRef, useState } from 'react';
 import ImageField from './ImageField';
 
 // The values of a "Values" block: each with a picture, and a title + text in both languages.
-// Field names: values.<i>.image, values.<i>.title_vi, .text_vi, .title_en, .text_en
-export default function ValuesField({ items, photos }) {
-  const empty = { image: '', title_vi: '', text_vi: '', title_en: '', text_en: '' };
+// Also used for the "Ba Phải" points: no picture, plus a small note under the text.
+// Field names: values.<i>.image, values.<i>.title_vi, .text_vi, .note_vi, .title_en, .text_en, .note_en
+export default function ValuesField({ items, photos, label = 'Value', pictures = true, note = false, max = 12 }) {
+  const empty = { image: '', title_vi: '', text_vi: '', note_vi: '', title_en: '', text_en: '', note_en: '' };
   const [rows, setRows] = useState(() => items.map((item, i) => ({ ...empty, ...item, key: `saved-${i}` })));
   const newRow = () => ({ ...empty, key: crypto.randomUUID() }); // only called from a click
   const marker = useRef(null);
@@ -36,7 +37,8 @@ export default function ValuesField({ items, photos }) {
     setRows((list) =>
       list.map((row, i) => {
         const read = (name) => form.elements.namedItem(`values.${i}.${name}`)?.value ?? row[name];
-        return { ...row, title_vi: read('title_vi'), text_vi: read('text_vi'), title_en: read('title_en'), text_en: read('text_en'), image: read('image') };
+        const names = ['title_vi', 'text_vi', 'note_vi', 'title_en', 'text_en', 'note_en', 'image'];
+        return { ...row, ...Object.fromEntries(names.map((name) => [name, read(name)])) };
       }),
     );
   };
@@ -44,14 +46,22 @@ export default function ValuesField({ items, photos }) {
   return (
     <div className="admin-values">
       <input ref={marker} type="hidden" name="values-count" value={rows.length} />
-      <h2>Values ({rows.length})</h2>
-      <p className="admin-muted">Each value shows its number, picture, title and text. The pictures switch sides from one value to the next.</p>
+      <h2>
+        {label}s ({rows.length})
+      </h2>
+      <p className="admin-muted">
+        {pictures
+          ? 'Each value shows its number, picture, title and text. The pictures switch sides from one value to the next.'
+          : 'Each point shows its number (I, II, III…), title, text and an optional small note.'}
+      </p>
 
       <ol className="admin-values-list">
         {rows.map((row, i) => (
           <li key={row.key} className="admin-value">
             <div className="admin-value-head">
-              <strong>Value {i + 1}</strong>
+              <strong>
+                {label} {i + 1}
+              </strong>
               <div className="admin-block-tools">
                 <button type="button" aria-label="Move up" disabled={i === 0} onClick={(e) => { sync(e); move(i, -1); }}>
                   ↑
@@ -62,7 +72,7 @@ export default function ValuesField({ items, photos }) {
                 <button
                   type="button"
                   onClick={(e) => {
-                    if (!window.confirm(`Remove value ${i + 1}?`)) return;
+                    if (!window.confirm(`Remove ${label.toLowerCase()} ${i + 1}?`)) return;
                     sync(e);
                     setRows((list) => list.filter((r) => r.key !== row.key));
                   }}
@@ -72,7 +82,7 @@ export default function ValuesField({ items, photos }) {
               </div>
             </div>
 
-            <ImageField value={row.image} photos={photos} name={`values.${i}.image`} />
+            {pictures && <ImageField value={row.image} photos={photos} name={`values.${i}.image`} />}
 
             <div className="admin-languages">
               {[
@@ -89,6 +99,12 @@ export default function ValuesField({ items, photos }) {
                     <span>Text</span>
                     <textarea name={`values.${i}.text_${code}`} defaultValue={row[`text_${code}`]} rows={3} />
                   </label>
+                  {note && (
+                    <label className="admin-field">
+                      <span>Small note (optional)</span>
+                      <input name={`values.${i}.note_${code}`} defaultValue={row[`note_${code}`]} />
+                    </label>
+                  )}
                 </fieldset>
               ))}
             </div>
@@ -99,13 +115,13 @@ export default function ValuesField({ items, photos }) {
       <button
         type="button"
         className="btn btn-outline btn-small"
-        disabled={rows.length >= 12}
+        disabled={rows.length >= max}
         onClick={(e) => {
           sync(e);
           setRows((list) => [...list, newRow()]);
         }}
       >
-        Add a value
+        Add a {label.toLowerCase()}
       </button>
     </div>
   );

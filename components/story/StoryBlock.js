@@ -1,9 +1,20 @@
+import Link from 'next/link';
 import Photo from '../Photo';
-import { ChatIcon, PhoneIcon } from '../Icons';
+import { ArrowIcon, ChatIcon, PhoneIcon } from '../Icons';
 import { company } from '../../lib/content';
+import { localePath } from '../../lib/i18n';
+
+const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+
+// "Khác biệt. Đúng hẹn. *Hợp lý.*": words between stars are shown in italics
+function withItalics(value) {
+  return value.split(/\*([^*]+)\*/).map((part, i) => (i % 2 ? <em key={i}>{part}</em> : part));
+}
 
 // One block of a story page. The shapes of the data come from lib/stories.js.
-export default function StoryBlock({ block, lang, t, business, flip }) {
+// `editorial` is the "Ba Phải" page layout; `products` are the other product lines (for the products block);
+// `anchor` is the id the top of the page links to.
+export default function StoryBlock({ block, lang, t, business, flip, editorial = false, products = [], anchor }) {
   switch (block.type) {
     case 'text':
       return (
@@ -114,6 +125,47 @@ export default function StoryBlock({ block, lang, t, business, flip }) {
         </section>
       );
 
+    case 'pillars':
+      return (
+        <section className="sb sb-pillars" id={anchor} aria-label={block.title || block.button || undefined}>
+          <div className="container">
+            {block.title && <h2 className="sb-title reveal">{block.title}</h2>}
+            <ol className="sb-pillars-grid" data-count={Math.min(block.items.length, 4)}>
+              {block.items.map((item, i) => (
+                <li key={i} className="sb-pillar reveal">
+                  <span className="sb-pillar-number" aria-hidden="true">
+                    {roman[i] || i + 1}
+                  </span>
+                  <h3>{item.title}</h3>
+                  {item.text && <p>{item.text}</p>}
+                  {item.note && <p className="sb-pillar-note">{item.note}</p>}
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      );
+
+    case 'products':
+      if (!products.length) return null;
+      return (
+        <section className="sb sb-products">
+          <div className="container">
+            {block.title && <h2 className="sb-products-title reveal">{block.title}</h2>}
+            <ul className="sb-products-list">
+              {products.map((p) => (
+                <li key={p.slug} className="reveal">
+                  <Link href={localePath(lang, `/stories/${p.slug}`)}>
+                    <span>{p.label}</span>
+                    <ArrowIcon />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      );
+
     case 'offer':
       return (
         <section className="sb sb-offer">
@@ -134,12 +186,32 @@ export default function StoryBlock({ block, lang, t, business, flip }) {
 
     case 'contact': {
       const external = Boolean(block.url);
+      if (editorial) {
+        return (
+          <section className="sb sb-closing" id="contact-cta">
+            <div className="container sb-closing-inner reveal">
+              <div>
+                {block.title && <h2 className="sb-closing-title">{withItalics(block.title)}</h2>}
+                {block.text && <p>{block.text}</p>}
+              </div>
+              <div className="sb-closing-actions">
+                <a className="btn btn-dark" href={external ? block.url : company.links.zalo} target="_blank" rel="noopener noreferrer">
+                  {block.button || (lang === 'vi' ? 'Chat Zalo' : 'Chat on Zalo')}
+                </a>
+                <a className="btn btn-line" href={`tel:${company.phone}`}>
+                  {t.callShort} {company.phoneDisplay}
+                </a>
+              </div>
+            </div>
+          </section>
+        );
+      }
       return (
         <section className="sb sb-contact">
           <div className="container">
             <div className="sb-contact-panel reveal">
               <div className="blob blob-invitation" aria-hidden="true" />
-              {block.title && <h2 className="invitation-title">{block.title}</h2>}
+              {block.title && <h2 className="invitation-title">{withItalics(block.title)}</h2>}
               {block.text && <p>{block.text}</p>}
               <div className="invitation-actions">
                 <a className="btn btn-light" href={external ? block.url : company.links.zalo} target="_blank" rel="noopener noreferrer">

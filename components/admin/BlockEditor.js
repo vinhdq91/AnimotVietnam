@@ -11,7 +11,8 @@ import { listPhotos } from '../../lib/admin/photos';
 // The edit page of one block, for story pages and journal posts alike
 export default async function BlockEditor({ supabase, block, back, backLabel }) {
   const def = blockTypes[block.type];
-  const photos = def.image || def.gallery || def.values ? await listPhotos(supabase) : [];
+  const options = def.values === true ? {} : def.values || {};
+  const photos = def.image || def.gallery || (def.values && options.pictures !== false) ? await listPhotos(supabase) : [];
 
   return (
     <>
@@ -40,12 +41,15 @@ export default async function BlockEditor({ supabase, block, back, backLabel }) 
         {def.values && (
           <ValuesField
             photos={photos}
+            {...options}
             items={(block.content_vi?.items ?? []).map((item, i) => ({
               image: block.gallery?.[i] || '',
               title_vi: item?.title ?? '',
               text_vi: item?.text ?? '',
+              note_vi: item?.note ?? '',
               title_en: block.content_en?.items?.[i]?.title ?? '',
               text_en: block.content_en?.items?.[i]?.text ?? '',
+              note_en: block.content_en?.items?.[i]?.note ?? '',
             }))}
           />
         )}

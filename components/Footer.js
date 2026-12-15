@@ -27,7 +27,7 @@ export default function Footer({ lang, t }) {
         <div>
           <h2 className="footer-title">{f.explore}</h2>
           <ul className="footer-links">
-            {t.nav.map((item) => (
+            {[...t.nav.slice(0, -1), { label: 'Journal', href: '/journal' }, t.nav.at(-1)].map((item) => (
               <li key={item.href}>
                 <Link href={localePath(lang, item.href)}>{item.label}</Link>
               </li>

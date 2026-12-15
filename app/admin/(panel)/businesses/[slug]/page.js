@@ -30,7 +30,8 @@ export default async function EditBusiness({ params }) {
       </Link>
       <h1>{row.title_vi}</h1>
       <p className="admin-muted">
-        The card on the homepage, and the top of the story page.{' '}
+        The card on the homepage, and the top of the story page. Give the page a headline to use the &quot;Ba Phải&quot; layout: text and photo side
+        by side, with plain buttons.{' '}
         <a href={`/stories/${slug}`} target="_blank" rel="noopener noreferrer">
           View the story page
         </a>
@@ -49,6 +50,14 @@ export default async function EditBusiness({ params }) {
               <label className="admin-field">
                 <span>Short text</span>
                 <textarea name={`short_${code}`} defaultValue={row[`short_${code}`]} rows={4} />
+              </label>
+              <label className="admin-field">
+                <span>Page headline (optional), e.g. &quot;Ba Phải.&quot;</span>
+                <input name={`headline_${code}`} defaultValue={row[`headline_${code}`] ?? ''} />
+              </label>
+              <label className="admin-field">
+                <span>Text under the headline (optional; the short text is used if empty)</span>
+                <textarea name={`lead_${code}`} defaultValue={row[`lead_${code}`] ?? ''} rows={3} />
               </label>
             </fieldset>
           ))}

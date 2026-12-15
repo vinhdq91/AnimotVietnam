@@ -21,11 +21,20 @@ export default function Header({ lang, t }) {
         <Logo href={localePath(lang)} src={company.logo} />
 
         <nav className="main-nav" aria-label="Main">
-          {t.nav.map((item) => (
-            <Link key={item.href} href={localePath(lang, item.href)} onClick={() => setOpen(false)}>
-              {item.label}
-            </Link>
-          ))}
+          {t.nav.map((item) => {
+            const current = item.href.startsWith('/') && (rest === item.href || rest.startsWith(`${item.href}/`));
+            return (
+              <Link
+                key={item.href}
+                href={localePath(lang, item.href)}
+                className={current ? 'is-active' : ''}
+                aria-current={current ? 'page' : undefined}
+                onClick={() => setOpen(false)}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="header-actions">

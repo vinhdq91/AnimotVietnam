@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import Photo from '../../../../components/Photo';
 import StoryBlock from '../../../../components/story/StoryBlock';
 import { ArrowIcon } from '../../../../components/Icons';
-import { ui } from '../../../../lib/content';
+import { company, ui } from '../../../../lib/content';
 import { isLocale, localePath } from '../../../../lib/i18n';
 import { pageMetadata } from '../../../../lib/seo';
 import { getStory, getStorySlugs } from '../../../../lib/stories';
@@ -38,35 +38,87 @@ export default async function StoryPage({ params }) {
   const { business, blocks, others } = story;
   let photoBlocks = 0;
 
+  // A page with a headline uses the "Ba Phải" layout: text and photo side by side,
+  // a dark band of numbered points, a row of the other product lines, a plain closing.
+  const editorial = Boolean(business.headline);
+  const pillars = blocks.find((b) => b.type === 'pillars');
+  const hasContact = blocks.some((b) => b.type === 'contact');
+  const hasProducts = blocks.some((b) => b.type === 'products');
+  const products = ui[lang].products.filter((p) => p.slug !== slug && others.some((o) => o.slug === p.slug));
+
   return (
-    <article className={`story-page story-color-${business.color}`}>
-      <header className="story-hero">
-        <div className="blob blob-story" aria-hidden="true" />
-        <div className="container story-hero-text">
-          <Link href={localePath(lang, '#stories')} className="story-back hero-anim" style={{ '--d': '0ms' }}>
-            ← {t.back}
-          </Link>
-          <p className="kicker hero-anim" style={{ '--d': '80ms' }}>
-            {t.kicker} {String(business.number).padStart(2, '0')}
-          </p>
-          <h1 className="story-title hero-anim" style={{ '--d': '160ms' }}>
-            {business.title}
-          </h1>
-          <p className="story-lead hero-anim" style={{ '--d': '260ms' }}>
-            {business.short}
-          </p>
-        </div>
-        <div className="container hero-anim" style={{ '--d': '200ms' }}>
-          <Photo
-            src={business.image}
-            alt={business.title}
-            crop={business.imageCrop}
-            className="story-hero-photo"
-            sizes="(max-width: 1200px) 100vw, 1200px"
-            preload
-          />
-        </div>
-      </header>
+    <article className={`story-page story-color-${business.color} ${editorial ? 'is-editorial' : ''}`}>
+      {editorial ? (
+        <header className="story-hero story-split">
+          <div className="container story-split-inner">
+            <div className="story-split-text">
+              <p className="kicker hero-anim" style={{ '--d': '0ms' }}>
+                Animot · {business.title}
+              </p>
+              <h1 className="story-headline hero-anim" style={{ '--d': '100ms' }}>
+                {business.headline}
+              </h1>
+              <p className="story-lead hero-anim" style={{ '--d': '200ms' }}>
+                {business.lead || business.short}
+              </p>
+              <div className="story-split-actions hero-anim" style={{ '--d': '300ms' }}>
+                {hasContact ? (
+                  <a className="btn btn-dark" href="#contact-cta">
+                    {t.consult}
+                  </a>
+                ) : (
+                  <a className="btn btn-dark" href={company.links.zalo} target="_blank" rel="noopener noreferrer">
+                    {t.consult}
+                  </a>
+                )}
+                {pillars?.button && (
+                  <a className="btn btn-line" href="#pillars">
+                    {pillars.button}
+                  </a>
+                )}
+              </div>
+            </div>
+            <div className="hero-anim" style={{ '--d': '150ms' }}>
+              <Photo
+                src={business.image}
+                alt={business.title}
+                crop={business.imageCrop}
+                className="story-split-photo"
+                sizes="(max-width: 900px) 100vw, 50vw"
+                preload
+              />
+            </div>
+          </div>
+        </header>
+      ) : (
+        <header className="story-hero">
+          <div className="blob blob-story" aria-hidden="true" />
+          <div className="container story-hero-text">
+            <Link href={localePath(lang, '#stories')} className="story-back hero-anim" style={{ '--d': '0ms' }}>
+              ← {t.back}
+            </Link>
+            <p className="kicker hero-anim" style={{ '--d': '80ms' }}>
+              {t.kicker} {String(business.number).padStart(2, '0')}
+            </p>
+            <h1 className="story-title hero-anim" style={{ '--d': '160ms' }}>
+              {business.title}
+            </h1>
+            <p className="story-lead hero-anim" style={{ '--d': '260ms' }}>
+              {business.short}
+            </p>
+          </div>
+          <div className="container hero-anim" style={{ '--d': '200ms' }}>
+            <Photo
+              src={business.image}
+              alt={business.title}
+              crop={business.imageCrop}
+              className="story-hero-photo"
+              sizes="(max-width: 1200px) 100vw, 1200px"
+              preload
+            />
+          </div>
+        </header>
+      )}
 
       <div className="story-blocks">
         {blocks.map((block) => (
@@ -77,11 +129,14 @@ export default async function StoryPage({ params }) {
             t={t}
             business={business}
             flip={block.type === 'photo_text' && photoBlocks++ % 2 === 1}
+            editorial={editorial}
+            products={products}
+            anchor={block === pillars ? 'pillars' : undefined}
           />
         ))}
       </div>
 
-      {others.length > 0 && (
+      {others.length > 0 && !hasProducts && (
         <section className="section other-stories">
           <div className="container">
             <h2 className="section-title">{t.others}</h2>

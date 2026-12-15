@@ -80,6 +80,8 @@ export async function saveBusiness(slug, _state, formData) {
   for (const { code, name } of languages) {
     row[`title_${code}`] = clean(formData.get(`title_${code}`));
     row[`short_${code}`] = clean(formData.get(`short_${code}`));
+    row[`headline_${code}`] = clean(formData.get(`headline_${code}`)) || null;
+    row[`lead_${code}`] = clean(formData.get(`lead_${code}`)) || null;
     if (!row[`title_${code}`]) return fail(`${name}: please fill in the title.`);
   }
 
@@ -175,24 +177,28 @@ export async function saveBlock(id, _state, formData) {
   }
 
   if (def.values) {
-    const count = Math.min(Number(formData.get('values-count')) || 0, 12);
+    // "values" blocks have pictures; "pillars" blocks have a small note instead
+    const { label = 'Value', pictures: withPictures = true, note: withNote = false, max = 12 } = def.values === true ? {} : def.values;
+    const count = Math.min(Number(formData.get('values-count')) || 0, max);
     const vi = [];
     const en = [];
     const pictures = [];
     for (let i = 0; i < count; i++) {
       const get = (name) => clean(formData.get(`values.${i}.${name}`));
-      const item = { title_vi: get('title_vi'), text_vi: get('text_vi'), title_en: get('title_en'), text_en: get('text_en'), image: get('image') };
-      if (!Object.values(item).some(Boolean)) continue; // an empty value is skipped
-      if (!item.title_vi || !item.title_en) return fail(`Value ${i + 1}: please fill in the title in both languages.`);
-      if (item.image && !isAllowedImage(item.image)) return fail(`Value ${i + 1}: this picture is not allowed. Please choose it again.`);
-      vi.push({ title: item.title_vi, text: item.text_vi });
-      en.push({ title: item.title_en, text: item.text_en });
-      pictures.push(item.image);
+      const item = { title_vi: get('title_vi'), text_vi: get('text_vi'), title_en: get('title_en'), text_en: get('text_en') };
+      if (withNote) Object.assign(item, { note_vi: get('note_vi'), note_en: get('note_en') });
+      if (withPictures) item.image = get('image');
+      if (!Object.values(item).some(Boolean)) continue; // an empty one is skipped
+      if (!item.title_vi || !item.title_en) return fail(`${label} ${i + 1}: please fill in the title in both languages.`);
+      if (item.image && !isAllowedImage(item.image)) return fail(`${label} ${i + 1}: this picture is not allowed. Please choose it again.`);
+      vi.push(withNote ? { title: item.title_vi, text: item.text_vi, note: item.note_vi } : { title: item.title_vi, text: item.text_vi });
+      en.push(withNote ? { title: item.title_en, text: item.text_en, note: item.note_en } : { title: item.title_en, text: item.text_en });
+      pictures.push(item.image || '');
     }
-    if (row.visible && !vi.length) return fail('Add at least one value, or untick "Show on the page".');
+    if (row.visible && !vi.length) return fail(`Add at least one ${label.toLowerCase()}, or untick "Show on the page".`);
     row.content_vi.items = vi;
     row.content_en.items = en;
-    row.gallery = pictures;
+    if (withPictures) row.gallery = pictures;
   }
 
   if (def.url) {
