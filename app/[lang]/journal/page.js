@@ -36,7 +36,6 @@ export default async function JournalPage({ params }) {
       <header className="story-hero journal-hero">
         <div className="blob blob-story" aria-hidden="true" />
         <div className="container story-hero-text">
-          <p className="kicker hero-anim">{chapter.label}</p>
           <h1 className="story-title hero-anim" style={{ '--d': '100ms' }}>
             {chapter.title}
           </h1>

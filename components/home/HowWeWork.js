@@ -4,7 +4,6 @@ export default function HowWeWork({ t }) {
     <section className="section process" id="process">
       <div className="container">
         <header className="section-head reveal">
-          <p className="kicker">{t.label}</p>
           <h2 className="section-title">{t.title}</h2>
         </header>
 

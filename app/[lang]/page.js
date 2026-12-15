@@ -1,6 +1,5 @@
 import { notFound } from 'next/navigation';
 import Hero from '../../components/home/Hero';
-import Beginning from '../../components/home/Beginning';
 import OurStories from '../../components/home/OurStories';
 import JournalSection from '../../components/home/JournalSection';
 import HowWeWork from '../../components/home/HowWeWork';
@@ -26,7 +25,6 @@ export default async function HomePage({ params }) {
   return (
     <>
       <Hero t={t.hero} />
-      <Beginning t={t.beginning} />
       <OurStories t={t.stories} lang={lang} />
       <JournalSection t={t.journal} lang={lang} featured={featured} posts={rest} />
       <HowWeWork t={t.process} />

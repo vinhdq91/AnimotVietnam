@@ -464,7 +464,7 @@ a:hover .text-link svg {
   position: relative;
   /* clip, not hidden: hidden would make this a scroll area and stop the scroll animations inside */
   overflow: clip;
-  padding: clamp(32px, 5vw, 64px) 0 clamp(56px, 8vw, 96px);
+  padding: clamp(32px, 5vw, 64px) 0 clamp(24px, 4vw, 48px);
 }
 
 .hero-inner {
@@ -559,45 +559,10 @@ a:hover .text-link svg {
   }
 }
 
-/* ---------- Chapter 1: The beginning ---------- */
-
-.beginning-inner {
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(40px, 7vw, 96px);
-}
-
-.beginning-photo {
-  aspect-ratio: 4 / 5;
-  border-radius: 999px 999px var(--radius) var(--radius);
-}
-
-.beginning-text .section-title {
-  margin-bottom: 28px;
-}
-
-.beginning-text p:not(.kicker):not(.lead) {
-  color: var(--muted);
-  max-width: 520px;
-}
-
-@media (max-width: 900px) {
-  .beginning-inner {
-    grid-template-columns: 1fr;
-  }
-
-  .beginning-photo {
-    max-width: 360px;
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    margin: 0 auto;
-  }
-}
-
-/* ---------- Chapter 2: Our stories (arch cards) ---------- */
+/* ---------- Our stories (arch cards) ---------- */
 
 .stories {
+  padding-top: clamp(24px, 4vw, 48px);
   /* clip, not hidden: hidden would make this a scroll area and stop the scroll animations inside */
   overflow: clip;
 }
@@ -846,7 +811,7 @@ a:hover .text-link svg {
   }
 }
 
-/* ---------- Chapter 3: Journal ---------- */
+/* ---------- Journal ---------- */
 
 .journal {
   /* clip, not hidden: hidden would make this a scroll area and stop the scroll animations inside */
@@ -976,7 +941,7 @@ a:hover .text-link svg {
   }
 }
 
-/* ---------- Chapter 4: How we work ---------- */
+/* ---------- How we work ---------- */
 
 .process {
   background: var(--cream-deep);
