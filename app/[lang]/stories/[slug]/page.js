@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Photo from '../../../../components/Photo';
 import StoryBlock from '../../../../components/story/StoryBlock';
+import { richLines } from '../../../../components/story/rich';
 import { ArrowIcon } from '../../../../components/Icons';
 import { company, ui } from '../../../../lib/content';
 import { isLocale, localePath } from '../../../../lib/i18n';
@@ -38,45 +39,79 @@ export default async function StoryPage({ params }) {
   const { business, blocks, others } = story;
   let photoBlocks = 0;
 
-  // A page with a headline uses the "Ba Phải" layout: text and photo side by side,
-  // a dark band of numbered points, a row of the other product lines, a plain closing.
+  // A page with a headline uses the "editorial" layout (the Brand Gifts and T-shirt mockups):
+  // a large headline with plain buttons, then the blocks, with no "More stories" cards at the end.
   const editorial = Boolean(business.headline);
-  const pillars = blocks.find((b) => b.type === 'pillars');
+  const jumpTo = blocks.find((b) => b.jump); // the second button at the top scrolls to this block
   const hasContact = blocks.some((b) => b.type === 'contact');
   const hasProducts = blocks.some((b) => b.type === 'products');
   const products = ui[lang].products.filter((p) => p.slug !== slug && others.some((o) => o.slug === p.slug));
+  const shortName = ui[lang].products.find((p) => p.slug === slug)?.label || business.title;
+
+  const actions = (
+    <div className="story-split-actions hero-anim" style={{ '--d': '300ms' }}>
+      {hasContact ? (
+        <a className="btn btn-dark" href="#contact-cta">
+          {business.cta || t.consult}
+        </a>
+      ) : (
+        <a className="btn btn-dark" href={company.links.zalo} target="_blank" rel="noopener noreferrer">
+          {business.cta || t.consult}
+        </a>
+      )}
+      {jumpTo && (
+        <a className="btn btn-line" href="#jump">
+          {jumpTo.jump}
+        </a>
+      )}
+    </div>
+  );
 
   return (
     <article className={`story-page story-color-${business.color} ${editorial ? 'is-editorial' : ''}`}>
-      {editorial ? (
+      {editorial && business.heroLayout === 'wide' ? (
+        <header className="story-hero story-wide">
+          <div className="container">
+            <p className="kicker hero-anim" style={{ '--d': '0ms' }}>
+              Animot · {shortName}
+            </p>
+            <div className="story-wide-top">
+              <h1 className="story-headline hero-anim" style={{ '--d': '100ms' }}>
+                {richLines(business.headline)}
+              </h1>
+              <div className="story-wide-side">
+                <p className="story-lead hero-anim" style={{ '--d': '200ms' }}>
+                  {business.lead || business.short}
+                </p>
+                {actions}
+              </div>
+            </div>
+            <div className="hero-anim" style={{ '--d': '250ms' }}>
+              <Photo
+                src={business.image}
+                alt={business.title}
+                crop={business.imageCrop}
+                className="story-wide-photo"
+                sizes="(max-width: 1200px) 100vw, 1200px"
+                preload
+              />
+            </div>
+          </div>
+        </header>
+      ) : editorial ? (
         <header className="story-hero story-split">
           <div className="container story-split-inner">
             <div className="story-split-text">
               <p className="kicker hero-anim" style={{ '--d': '0ms' }}>
-                Animot · {business.title}
+                Animot · {shortName}
               </p>
               <h1 className="story-headline hero-anim" style={{ '--d': '100ms' }}>
-                {business.headline}
+                {richLines(business.headline)}
               </h1>
               <p className="story-lead hero-anim" style={{ '--d': '200ms' }}>
                 {business.lead || business.short}
               </p>
-              <div className="story-split-actions hero-anim" style={{ '--d': '300ms' }}>
-                {hasContact ? (
-                  <a className="btn btn-dark" href="#contact-cta">
-                    {t.consult}
-                  </a>
-                ) : (
-                  <a className="btn btn-dark" href={company.links.zalo} target="_blank" rel="noopener noreferrer">
-                    {t.consult}
-                  </a>
-                )}
-                {pillars?.button && (
-                  <a className="btn btn-line" href="#pillars">
-                    {pillars.button}
-                  </a>
-                )}
-              </div>
+              {actions}
             </div>
             <div className="hero-anim" style={{ '--d': '150ms' }}>
               <Photo
@@ -121,22 +156,30 @@ export default async function StoryPage({ params }) {
       )}
 
       <div className="story-blocks">
-        {blocks.map((block) => (
-          <StoryBlock
-            key={block.id}
-            block={block}
-            lang={lang}
-            t={t}
-            business={business}
-            flip={block.type === 'photo_text' && photoBlocks++ % 2 === 1}
-            editorial={editorial}
-            products={products}
-            anchor={block === pillars ? 'pillars' : undefined}
-          />
-        ))}
+        {blocks.map((block) => {
+          const item = (
+            <StoryBlock
+              key={block.id}
+              block={block}
+              lang={lang}
+              t={t}
+              business={business}
+              flip={block.type === 'photo_text' && photoBlocks++ % 2 === 1}
+              editorial={editorial}
+              products={products}
+            />
+          );
+          return block === jumpTo ? (
+            <div key={block.id} id="jump">
+              {item}
+            </div>
+          ) : (
+            item
+          );
+        })}
       </div>
 
-      {others.length > 0 && !hasProducts && (
+      {others.length > 0 && !hasProducts && !editorial && (
         <section className="section other-stories">
           <div className="container">
             <h2 className="section-title">{t.others}</h2>

@@ -3,18 +3,24 @@ import Photo from '../Photo';
 import { ArrowIcon, ChatIcon, PhoneIcon } from '../Icons';
 import { company } from '../../lib/content';
 import { localePath } from '../../lib/i18n';
+import { richLines, withItalics } from './rich';
 
 const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
 
-// "Khác biệt. Đúng hẹn. *Hợp lý.*": words between stars are shown in italics
-function withItalics(value) {
-  return value.split(/\*([^*]+)\*/).map((part, i) => (i % 2 ? <em key={i}>{part}</em> : part));
+// Title on the left, small caption on the right (used by several "editorial" blocks)
+function SplitHead({ block, as: Tag = 'h2' }) {
+  if (!block.title && !block.caption) return null;
+  return (
+    <header className="sb-split-head reveal">
+      {block.title && <Tag className="sb-split-title">{block.title}</Tag>}
+      {block.caption && <p className="sb-caps">{block.caption}</p>}
+    </header>
+  );
 }
 
 // One block of a story page. The shapes of the data come from lib/stories.js.
 // `editorial` is the "Ba Phải" page layout; `products` are the other product lines (for the products block);
-// `anchor` is the id the top of the page links to.
-export default function StoryBlock({ block, lang, t, business, flip, editorial = false, products = [], anchor }) {
+export default function StoryBlock({ block, lang, t, business, flip, editorial = false, products = [] }) {
   switch (block.type) {
     case 'text':
       return (
@@ -127,7 +133,7 @@ export default function StoryBlock({ block, lang, t, business, flip, editorial =
 
     case 'pillars':
       return (
-        <section className="sb sb-pillars" id={anchor} aria-label={block.title || block.button || undefined}>
+        <section className="sb sb-pillars" aria-label={block.title || block.jump || undefined}>
           <div className="container">
             {block.title && <h2 className="sb-title reveal">{block.title}</h2>}
             <ol className="sb-pillars-grid" data-count={Math.min(block.items.length, 4)}>
@@ -142,6 +148,120 @@ export default function StoryBlock({ block, lang, t, business, flip, editorial =
                 </li>
               ))}
             </ol>
+          </div>
+        </section>
+      );
+
+    case 'strip':
+      return (
+        <section className="sb sb-strip">
+          <div className="container">
+            <div className="sb-strip-inner reveal">
+              <p className="sb-strip-text">{withItalics(block.text)}</p>
+              {block.note && <p className="sb-caps">{block.note}</p>}
+            </div>
+          </div>
+        </section>
+      );
+
+    case 'services':
+      return (
+        <section className="sb sb-services">
+          <div className="container">
+            <SplitHead block={block} />
+            <ol className="sb-card-grid" data-count={Math.min(block.items.length, 3)}>
+              {block.items.map((item, i) => (
+                <li key={i} className="sb-card reveal">
+                  <Photo src={item.image} alt={item.title} className="sb-card-photo" sizes="(max-width: 760px) 100vw, 33vw" />
+                  <span className="sb-card-number" aria-hidden="true">
+                    {roman[i] || i + 1}
+                  </span>
+                  <h3>{item.title}</h3>
+                  {item.text && <p>{item.text}</p>}
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      );
+
+    case 'collection':
+      return (
+        <section className="sb sb-collection">
+          <div className="container">
+            <SplitHead block={block} />
+            <ul className="sb-collection-grid" data-count={Math.min(block.items.length, 5)}>
+              {block.items.map((item, i) => (
+                <li key={i} className="reveal">
+                  <Photo src={item.image} alt={item.title} className="sb-collection-photo" sizes="(max-width: 760px) 50vw, 20vw" />
+                  <h3 className="sb-caps">{item.title}</h3>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      );
+
+    case 'audience':
+      return (
+        <section className="sb sb-audience">
+          <div className="container">
+            <SplitHead block={block} />
+            <ul className="sb-audience-grid">
+              {block.items.map((item, i) => (
+                <li key={i} className="reveal">
+                  <Photo src={item.image} alt={item.title} className="sb-audience-photo" sizes="(max-width: 760px) 100vw, 50vw" />
+                  <h3>{item.title}</h3>
+                  {item.text && <p className="sb-caps">{item.text}</p>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      );
+
+    case 'steps':
+      return (
+        <section className="sb sb-steps">
+          <div className="container">
+            {block.title && <h2 className="sb-caps sb-steps-title reveal">{block.title}</h2>}
+            <ol className="sb-steps-grid">
+              {block.items.map((item, i) => (
+                <li key={i} className="reveal">
+                  <span className="sb-steps-number" aria-hidden="true">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  <h3>{item.title}</h3>
+                  {item.text && <p>{item.text}</p>}
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      );
+
+    case 'studio':
+      return (
+        <section className="sb sb-studio">
+          <div className="container sb-studio-inner">
+            <Photo src={block.image} alt={block.kicker || ''} crop={block.imageCrop} className="sb-studio-photo reveal" sizes="(max-width: 900px) 100vw, 50vw" />
+            <div className="sb-studio-text reveal">
+              {block.kicker && <p className="sb-caps">{block.kicker}</p>}
+              <h2 className="sb-studio-title">{richLines(block.lines)}</h2>
+              {block.text.map((line, i) => (
+                <p key={i} className="sb-studio-line">
+                  {line}
+                </p>
+              ))}
+              <div className="sb-studio-actions">
+                <a className="btn btn-dark" href={company.links.zalo} target="_blank" rel="noopener noreferrer">
+                  {lang === 'vi' ? 'Chat Zalo' : 'Chat on Zalo'}
+                </a>
+                <a className="btn btn-line" href={`tel:${company.phone}`}>
+                  {t.callShort} {company.phoneDisplay}
+                </a>
+              </div>
+            </div>
           </div>
         </section>
       );

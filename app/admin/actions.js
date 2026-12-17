@@ -82,6 +82,7 @@ export async function saveBusiness(slug, _state, formData) {
     row[`short_${code}`] = clean(formData.get(`short_${code}`));
     row[`headline_${code}`] = clean(formData.get(`headline_${code}`)) || null;
     row[`lead_${code}`] = clean(formData.get(`lead_${code}`)) || null;
+    row[`cta_${code}`] = clean(formData.get(`cta_${code}`)) || null;
     if (!row[`title_${code}`]) return fail(`${name}: please fill in the title.`);
   }
 
@@ -90,6 +91,7 @@ export async function saveBusiness(slug, _state, formData) {
   row.sort_order = Number(formData.get('sort_order'));
   if (!Number.isInteger(row.sort_order) || row.sort_order < 0 || row.sort_order > 999) return fail('Order must be a number from 0 to 999.');
   row.published = formData.get('published') === 'on';
+  row.hero_layout = formData.get('hero_layout') === 'wide' ? 'wide' : 'split';
 
   const { image, crop, error: imageError } = readImage(formData);
   if (imageError) return fail(imageError);

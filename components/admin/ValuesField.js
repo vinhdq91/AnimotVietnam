@@ -6,7 +6,7 @@ import ImageField from './ImageField';
 // The values of a "Values" block: each with a picture, and a title + text in both languages.
 // Also used for the "Ba Phải" points: no picture, plus a small note under the text.
 // Field names: values.<i>.image, values.<i>.title_vi, .text_vi, .note_vi, .title_en, .text_en, .note_en
-export default function ValuesField({ items, photos, label = 'Value', pictures = true, note = false, max = 12 }) {
+export default function ValuesField({ items, photos, label = 'Value', pictures = true, note = false, max = 12, showText = true, textLabel = 'Text' }) {
   const empty = { image: '', title_vi: '', text_vi: '', note_vi: '', title_en: '', text_en: '', note_en: '' };
   const [rows, setRows] = useState(() => items.map((item, i) => ({ ...empty, ...item, key: `saved-${i}` })));
   const newRow = () => ({ ...empty, key: crypto.randomUUID() }); // only called from a click
@@ -50,9 +50,11 @@ export default function ValuesField({ items, photos, label = 'Value', pictures =
         {label}s ({rows.length})
       </h2>
       <p className="admin-muted">
-        {pictures
-          ? 'Each value shows its number, picture, title and text. The pictures switch sides from one value to the next.'
-          : 'Each point shows its number (I, II, III…), title, text and an optional small note.'}
+        {!pictures
+          ? 'Each point shows its number (I, II, III…), title, text and an optional small note.'
+          : label === 'Value'
+            ? 'Each value shows its number, picture, title and text. The pictures switch sides from one value to the next.'
+            : `Each ${label.toLowerCase()} has a picture and a title${showText ? ' and a short text' : ''}.`}
       </p>
 
       <ol className="admin-values-list">
@@ -95,10 +97,12 @@ export default function ValuesField({ items, photos, label = 'Value', pictures =
                     <span>Title</span>
                     <input name={`values.${i}.title_${code}`} defaultValue={row[`title_${code}`]} required />
                   </label>
-                  <label className="admin-field">
-                    <span>Text</span>
-                    <textarea name={`values.${i}.text_${code}`} defaultValue={row[`text_${code}`]} rows={3} />
-                  </label>
+                  {showText && (
+                    <label className="admin-field">
+                      <span>{textLabel}</span>
+                      <textarea name={`values.${i}.text_${code}`} defaultValue={row[`text_${code}`]} rows={3} />
+                    </label>
+                  )}
                   {note && (
                     <label className="admin-field">
                       <span>Small note (optional)</span>

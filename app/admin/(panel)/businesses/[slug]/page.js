@@ -52,12 +52,16 @@ export default async function EditBusiness({ params }) {
                 <textarea name={`short_${code}`} defaultValue={row[`short_${code}`]} rows={4} />
               </label>
               <label className="admin-field">
-                <span>Page headline (optional), e.g. &quot;Ba Phải.&quot;</span>
-                <input name={`headline_${code}`} defaultValue={row[`headline_${code}`] ?? ''} />
+                <span>Page headline (optional), e.g. &quot;Ba Phải.&quot; One line per row; *stars* for italics</span>
+                <textarea name={`headline_${code}`} defaultValue={row[`headline_${code}`] ?? ''} rows={2} />
               </label>
               <label className="admin-field">
                 <span>Text under the headline (optional; the short text is used if empty)</span>
                 <textarea name={`lead_${code}`} defaultValue={row[`lead_${code}`] ?? ''} rows={3} />
+              </label>
+              <label className="admin-field">
+                <span>Main button at the top (optional; &quot;{code === 'vi' ? 'Nhận tư vấn' : 'Get advice'}&quot; if empty)</span>
+                <input name={`cta_${code}`} defaultValue={row[`cta_${code}`] ?? ''} />
               </label>
             </fieldset>
           ))}
@@ -75,6 +79,13 @@ export default async function EditBusiness({ params }) {
           <label className="admin-field">
             <span>Order</span>
             <input name="sort_order" type="number" min="0" max="999" step="1" defaultValue={row.sort_order} required />
+          </label>
+          <label className="admin-field">
+            <span>Top of the page (with a headline)</span>
+            <select name="hero_layout" defaultValue={row.hero_layout === 'wide' ? 'wide' : 'split'}>
+              <option value="split">Photo beside the text</option>
+              <option value="wide">Photo below the text</option>
+            </select>
           </label>
           <label className="admin-check">
             <input name="published" type="checkbox" defaultChecked={row.published} /> Show on the website
