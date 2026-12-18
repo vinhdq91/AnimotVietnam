@@ -1434,6 +1434,51 @@ a:hover .text-link svg {
   color: var(--muted);
 }
 
+div.story-lead > p:last-child {
+  margin-bottom: 0;
+}
+
+/* Lines starting with "- " in the text under a headline */
+.story-lead ul {
+  list-style: none;
+  margin: 0 0 1em;
+  padding: 0;
+}
+
+.story-lead ul:last-child {
+  margin-bottom: 0;
+}
+
+.story-lead li {
+  position: relative;
+  padding-left: 20px;
+  margin-bottom: 6px;
+}
+
+.story-lead li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.7em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--terracotta);
+}
+
+/* **Highlighted** line in a headline, e.g. the price: bold, accent colour, smaller than the title */
+.story-headline strong {
+  display: inline-block;
+  margin-top: 0.35em;
+  font-family: var(--font-sans-stack);
+  font-size: clamp(1.15rem, 1.9vw, 1.55rem);
+  font-weight: 700;
+  font-style: normal;
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+  color: var(--terracotta);
+}
+
 .story-hero-photo {
   aspect-ratio: 16 / 9;
   border-radius: 50% 50% var(--radius) var(--radius) / 40% 40% var(--radius) var(--radius);
@@ -1835,6 +1880,18 @@ a:hover .text-link svg {
 
 .story-split .kicker {
   color: var(--muted);
+}
+
+/* Two-line headlines (e.g. "Ảnh nam châm, / năm lớp, in sắc nét."): smaller, with a wider text column */
+@media (min-width: 901px) {
+  .story-split-inner:has(.story-headline br) {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+}
+
+.story-split .story-headline:has(br) {
+  font-size: clamp(2.6rem, 4.6vw, 3.4rem);
+  line-height: 1.1;
 }
 
 .story-headline {

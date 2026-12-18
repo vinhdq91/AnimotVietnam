@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Photo from '../../../../components/Photo';
 import StoryBlock from '../../../../components/story/StoryBlock';
-import { richLines } from '../../../../components/story/rich';
+import { richLines, richText } from '../../../../components/story/rich';
 import { ArrowIcon } from '../../../../components/Icons';
 import { company, ui } from '../../../../lib/content';
 import { isLocale, localePath } from '../../../../lib/i18n';
@@ -80,9 +80,9 @@ export default async function StoryPage({ params }) {
                 {richLines(business.headline)}
               </h1>
               <div className="story-wide-side">
-                <p className="story-lead hero-anim" style={{ '--d': '200ms' }}>
-                  {business.lead || business.short}
-                </p>
+                <div className="story-lead hero-anim" style={{ '--d': '200ms' }}>
+                  {richText(business.lead || business.short)}
+                </div>
                 {actions}
               </div>
             </div>
@@ -108,9 +108,9 @@ export default async function StoryPage({ params }) {
               <h1 className="story-headline hero-anim" style={{ '--d': '100ms' }}>
                 {richLines(business.headline)}
               </h1>
-              <p className="story-lead hero-anim" style={{ '--d': '200ms' }}>
-                {business.lead || business.short}
-              </p>
+              <div className="story-lead hero-anim" style={{ '--d': '200ms' }}>
+                {richText(business.lead || business.short)}
+              </div>
               {actions}
             </div>
             <div className="hero-anim" style={{ '--d': '150ms' }}>

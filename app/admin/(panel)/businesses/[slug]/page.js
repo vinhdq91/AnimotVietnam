@@ -52,11 +52,11 @@ export default async function EditBusiness({ params }) {
                 <textarea name={`short_${code}`} defaultValue={row[`short_${code}`]} rows={4} />
               </label>
               <label className="admin-field">
-                <span>Page headline (optional), e.g. &quot;Ba Phải.&quot; One line per row; *stars* for italics</span>
+                <span>Page headline (optional), e.g. &quot;Ba Phải.&quot; One line per row; *stars* for italics; **double stars** for a highlighted line such as the price</span>
                 <textarea name={`headline_${code}`} defaultValue={row[`headline_${code}`] ?? ''} rows={2} />
               </label>
               <label className="admin-field">
-                <span>Text under the headline (optional; the short text is used if empty)</span>
+                <span>Text under the headline (optional; the short text is used if empty). Lines starting with &quot;- &quot; become a list</span>
                 <textarea name={`lead_${code}`} defaultValue={row[`lead_${code}`] ?? ''} rows={3} />
               </label>
               <label className="admin-field">
