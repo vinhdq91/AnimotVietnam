@@ -47,10 +47,16 @@ export default async function StoryPage({ params }) {
   const hasProducts = blocks.some((b) => b.type === 'products');
   const products = ui[lang].products.filter((p) => p.slug !== slug && others.some((o) => o.slug === p.slug));
   const shortName = ui[lang].products.find((p) => p.slug === slug)?.label || business.title;
+  // a long one-line headline (e.g. the Kinusaiga sentence) is set smaller
+  const headlineClass = `story-headline hero-anim ${business.headline.replace(/\*/g, '').length > 28 && !business.headline.includes('\n') ? 'is-long' : ''}`;
 
   const actions = (
     <div className="story-split-actions hero-anim" style={{ '--d': '300ms' }}>
-      {hasContact ? (
+      {business.ctaUrl ? (
+        <a className="btn btn-dark" href={business.ctaUrl} target="_blank" rel="noopener noreferrer">
+          {business.cta || t.consult}
+        </a>
+      ) : hasContact ? (
         <a className="btn btn-dark" href="#contact-cta">
           {business.cta || t.consult}
         </a>
@@ -76,7 +82,7 @@ export default async function StoryPage({ params }) {
               Animot · {shortName}
             </p>
             <div className="story-wide-top">
-              <h1 className="story-headline hero-anim" style={{ '--d': '100ms' }}>
+              <h1 className={headlineClass} style={{ '--d': '100ms' }}>
                 {richLines(business.headline)}
               </h1>
               <div className="story-wide-side">
@@ -105,7 +111,7 @@ export default async function StoryPage({ params }) {
               <p className="kicker hero-anim" style={{ '--d': '0ms' }}>
                 Animot · {shortName}
               </p>
-              <h1 className="story-headline hero-anim" style={{ '--d': '100ms' }}>
+              <h1 className={headlineClass} style={{ '--d': '100ms' }}>
                 {richLines(business.headline)}
               </h1>
               <div className="story-lead hero-anim" style={{ '--d': '200ms' }}>

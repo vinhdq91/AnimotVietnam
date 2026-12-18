@@ -92,6 +92,9 @@ export async function saveBusiness(slug, _state, formData) {
   if (!Number.isInteger(row.sort_order) || row.sort_order < 0 || row.sort_order > 999) return fail('Order must be a number from 0 to 999.');
   row.published = formData.get('published') === 'on';
   row.hero_layout = formData.get('hero_layout') === 'wide' ? 'wide' : 'split';
+  const ctaUrl = clean(formData.get('cta_url'));
+  if (ctaUrl && !safeLink(ctaUrl)) return fail('The main button link must be a full web address starting with https://');
+  row.cta_url = ctaUrl || null;
 
   const { image, crop, error: imageError } = readImage(formData);
   if (imageError) return fail(imageError);
@@ -180,7 +183,7 @@ export async function saveBlock(id, _state, formData) {
 
   if (def.values) {
     // "values" blocks have pictures; "pillars" blocks have a small note instead
-    const { label = 'Value', pictures: withPictures = true, note: withNote = false, max = 12 } = def.values === true ? {} : def.values;
+    const { label = 'Value', pictures: withPictures = true, note: withNote = false, link: withLink = false, max = 12 } = def.values === true ? {} : def.values;
     const count = Math.min(Number(formData.get('values-count')) || 0, max);
     const vi = [];
     const en = [];
@@ -189,12 +192,22 @@ export async function saveBlock(id, _state, formData) {
       const get = (name) => clean(formData.get(`values.${i}.${name}`));
       const item = { title_vi: get('title_vi'), text_vi: get('text_vi'), title_en: get('title_en'), text_en: get('text_en') };
       if (withNote) Object.assign(item, { note_vi: get('note_vi'), note_en: get('note_en') });
+      if (withLink) Object.assign(item, { link_vi: get('link_vi'), url_vi: get('url_vi'), link_en: get('link_en'), url_en: get('url_en') });
       if (withPictures) item.image = get('image');
       if (!Object.values(item).some(Boolean)) continue; // an empty one is skipped
       if (!item.title_vi || !item.title_en) return fail(`${label} ${i + 1}: please fill in the title in both languages.`);
       if (item.image && !isAllowedImage(item.image)) return fail(`${label} ${i + 1}: this picture is not allowed. Please choose it again.`);
-      vi.push(withNote ? { title: item.title_vi, text: item.text_vi, note: item.note_vi } : { title: item.title_vi, text: item.text_vi });
-      en.push(withNote ? { title: item.title_en, text: item.text_en, note: item.note_en } : { title: item.title_en, text: item.text_en });
+      for (const code of ['vi', 'en']) {
+        if (item[`url_${code}`] && !safeLink(item[`url_${code}`])) return fail(`${label} ${i + 1}: the link must be a full web address starting with https://`);
+      }
+      const one = (code) => ({
+        title: item[`title_${code}`],
+        text: item[`text_${code}`],
+        ...(withNote && { note: item[`note_${code}`] }),
+        ...(withLink && { link: item[`link_${code}`], url: item[`url_${code}`] }),
+      });
+      vi.push(one('vi'));
+      en.push(one('en'));
       pictures.push(item.image || '');
     }
     if (row.visible && !vi.length) return fail(`Add at least one ${label.toLowerCase()}, or untick "Show on the page".`);

@@ -220,6 +220,84 @@ export default function StoryBlock({ block, lang, t, business, flip, editorial =
         </section>
       );
 
+    case 'choices':
+      return (
+        <section className="sb sb-choices">
+          <div className="container">
+            {block.title && <h2 className="sb-split-title sb-choices-title reveal">{block.title}</h2>}
+            <ul className="sb-audience-grid">
+              {block.items.map((item, i) => (
+                <li key={i} className="sb-choice reveal">
+                  <Photo src={item.image} alt={item.title} className="sb-audience-photo" sizes="(max-width: 760px) 100vw, 50vw" />
+                  {item.note && <p className="sb-choice-label">{item.note}</p>}
+                  <h3>{item.title}</h3>
+                  {item.text && <p>{item.text}</p>}
+                  {item.link && item.url && (
+                    <a className="sb-choice-link" href={item.url} target="_blank" rel="noopener noreferrer">
+                      {item.link}
+                    </a>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      );
+
+    case 'models':
+      return (
+        <section className="sb sb-models">
+          <div className="container">
+            <header className="sb-models-head reveal">
+              {block.title && <h2 className="sb-split-title">{block.title}</h2>}
+              {block.intro && <p>{block.intro}</p>}
+            </header>
+            <ol className="sb-models-grid">
+              {block.items.map((item, i) => (
+                <li key={i} className="sb-model reveal">
+                  <span className="sb-model-number" aria-hidden="true">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  <h3>{item.title}</h3>
+                  {item.text && <p>{item.text}</p>}
+                </li>
+              ))}
+              {block.askTitle && (
+                <li className="sb-model sb-model-ask reveal">
+                  <h3>{block.askTitle}</h3>
+                  <a className="btn btn-light btn-small" href={company.links.zalo} target="_blank" rel="noopener noreferrer">
+                    {block.askButton || (lang === 'vi' ? 'Nhắn Zalo cho Animot' : 'Message Animot on Zalo')}
+                  </a>
+                </li>
+              )}
+            </ol>
+          </div>
+        </section>
+      );
+
+    case 'cta_band':
+      return (
+        <section className="sb sb-band">
+          <div className="container sb-band-inner reveal">
+            <div>
+              {block.kicker && <p className="sb-caps sb-band-kicker">{block.kicker}</p>}
+              <h2 className="sb-band-title">{withItalics(block.title)}</h2>
+              {block.text && <p>{block.text}</p>}
+            </div>
+            <div className="sb-band-actions">
+              {block.url && (
+                <a className="btn btn-light" href={block.url} target="_blank" rel="noopener noreferrer">
+                  {block.button || block.url.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '')}
+                </a>
+              )}
+              <a className="btn btn-outline-light" href={`tel:${company.phone}`}>
+                {block.call || t.callShort} {company.phoneDisplay}
+              </a>
+            </div>
+          </div>
+        </section>
+      );
+
     case 'steps':
       return (
         <section className="sb sb-steps">

@@ -6,8 +6,19 @@ import ImageField from './ImageField';
 // The values of a "Values" block: each with a picture, and a title + text in both languages.
 // Also used for the "Ba Phải" points: no picture, plus a small note under the text.
 // Field names: values.<i>.image, values.<i>.title_vi, .text_vi, .note_vi, .title_en, .text_en, .note_en
-export default function ValuesField({ items, photos, label = 'Value', pictures = true, note = false, max = 12, showText = true, textLabel = 'Text' }) {
-  const empty = { image: '', title_vi: '', text_vi: '', note_vi: '', title_en: '', text_en: '', note_en: '' };
+export default function ValuesField({
+  items,
+  photos,
+  label = 'Value',
+  pictures = true,
+  note = false,
+  noteLabel = 'Small note (optional)',
+  link = false,
+  max = 12,
+  showText = true,
+  textLabel = 'Text',
+}) {
+  const empty = { image: '', title_vi: '', text_vi: '', note_vi: '', link_vi: '', url_vi: '', title_en: '', text_en: '', note_en: '', link_en: '', url_en: '' };
   const [rows, setRows] = useState(() => items.map((item, i) => ({ ...empty, ...item, key: `saved-${i}` })));
   const newRow = () => ({ ...empty, key: crypto.randomUUID() }); // only called from a click
   const marker = useRef(null);
@@ -37,7 +48,7 @@ export default function ValuesField({ items, photos, label = 'Value', pictures =
     setRows((list) =>
       list.map((row, i) => {
         const read = (name) => form.elements.namedItem(`values.${i}.${name}`)?.value ?? row[name];
-        const names = ['title_vi', 'text_vi', 'note_vi', 'title_en', 'text_en', 'note_en', 'image'];
+        const names = Object.keys(empty);
         return { ...row, ...Object.fromEntries(names.map((name) => [name, read(name)])) };
       }),
     );
@@ -105,9 +116,21 @@ export default function ValuesField({ items, photos, label = 'Value', pictures =
                   )}
                   {note && (
                     <label className="admin-field">
-                      <span>Small note (optional)</span>
+                      <span>{noteLabel}</span>
                       <input name={`values.${i}.note_${code}`} defaultValue={row[`note_${code}`]} />
                     </label>
+                  )}
+                  {link && (
+                    <>
+                      <label className="admin-field">
+                        <span>Link text (optional)</span>
+                        <input name={`values.${i}.link_${code}`} defaultValue={row[`link_${code}`]} />
+                      </label>
+                      <label className="admin-field">
+                        <span>Link address (https://…)</span>
+                        <input name={`values.${i}.url_${code}`} type="url" defaultValue={row[`url_${code}`]} />
+                      </label>
+                    </>
                   )}
                 </fieldset>
               ))}

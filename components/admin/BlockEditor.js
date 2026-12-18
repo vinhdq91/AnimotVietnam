@@ -47,9 +47,13 @@ export default async function BlockEditor({ supabase, block, back, backLabel }) 
               title_vi: item?.title ?? '',
               text_vi: item?.text ?? '',
               note_vi: item?.note ?? '',
+              link_vi: item?.link ?? '',
+              url_vi: item?.url ?? '',
               title_en: block.content_en?.items?.[i]?.title ?? '',
               text_en: block.content_en?.items?.[i]?.text ?? '',
               note_en: block.content_en?.items?.[i]?.note ?? '',
+              link_en: block.content_en?.items?.[i]?.link ?? '',
+              url_en: block.content_en?.items?.[i]?.url ?? '',
             }))}
           />
         )}

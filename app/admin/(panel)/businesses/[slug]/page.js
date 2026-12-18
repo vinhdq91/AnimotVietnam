@@ -87,6 +87,10 @@ export default async function EditBusiness({ params }) {
               <option value="wide">Photo below the text</option>
             </select>
           </label>
+          <label className="admin-field">
+            <span>Main button link (optional; opens Zalo if empty)</span>
+            <input name="cta_url" type="url" defaultValue={row.cta_url ?? ''} placeholder="https://…" />
+          </label>
           <label className="admin-check">
             <input name="published" type="checkbox" defaultChecked={row.published} /> Show on the website
           </label>
