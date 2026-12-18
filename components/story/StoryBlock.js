@@ -277,7 +277,8 @@ export default function StoryBlock({ block, lang, t, business, flip, editorial =
 
     case 'cta_band':
       return (
-        <section className="sb sb-band">
+        <section className={`sb sb-band${block.image ? ' has-photo' : ''}`}>
+          {block.image && <Photo src={block.image} alt="" crop={block.imageCrop} className="sb-band-photo" sizes="100vw" />}
           <div className="container sb-band-inner reveal">
             <div>
               {block.kicker && <p className="sb-caps sb-band-kicker">{block.kicker}</p>}

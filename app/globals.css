@@ -2550,9 +2550,31 @@ div.story-lead > p:last-child {
 
 /* Band that sends visitors to another site */
 .sb-band {
-  background: var(--story, var(--ink));
+  position: relative;
+  overflow: clip;
+  background: #1f1d1b;
   color: var(--cream);
   padding: clamp(56px, 8vw, 88px) 0;
+}
+
+/* Optional background photo, darkened so the text stays readable */
+.sb-band-photo {
+  position: absolute;
+  inset: 0;
+  background: #1f1d1b;
+}
+
+.sb-band.has-photo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(90deg, rgba(20, 18, 17, 0.86), rgba(20, 18, 17, 0.64));
+}
+
+.sb-band-inner {
+  position: relative;
+  z-index: 2;
 }
 
 .sb-band-inner {
