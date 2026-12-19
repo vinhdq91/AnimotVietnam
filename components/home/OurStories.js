@@ -3,66 +3,53 @@ import Photo from '../Photo';
 import { ArrowIcon } from '../Icons';
 import { localePath } from '../../lib/i18n';
 
-// Chapter 2: the businesses. The first one in the Admin order is shown large
-// (photo and panel side by side); the others follow as arch cards.
+// The businesses. The first one in the Admin order is the big box
+// (text beside a photo); the others follow as three photo cards.
 export default function OurStories({ t, lang }) {
   const [lead, ...others] = t.items;
 
   return (
-    <section className="section stories" id="stories">
-      <div className="blob blob-stories" aria-hidden="true" />
+    <section className="hm-stories" id="stories">
       <div className="container">
-        <header className="section-head reveal">
-          <h2 className="section-title">{t.title}</h2>
-          <p className="section-intro">{t.intro}</p>
+        <header className="hm-head reveal">
+          <h2 className="sb-caps">{t.title}</h2>
+          <p>{t.intro}</p>
         </header>
 
         {lead && (
-          <Link href={localePath(lang, `/stories/${lead.slug}`)} className={`story-lead-card reveal story-${lead.color}`}>
+          <Link href={localePath(lang, `/stories/${lead.slug}`)} className="hm-lead reveal">
+            <div className="hm-lead-text">
+              <h3>{lead.title}</h3>
+              <p>{lead.text}</p>
+              <span className="hm-link">
+                {t.linkLabel} <ArrowIcon />
+              </span>
+            </div>
             <Photo
               src={lead.image}
               alt={lead.title}
               crop={lead.imageCrop}
-              className="story-lead-photo"
-              sizes="(max-width: 760px) 100vw, 60vw"
+              className="hm-lead-photo"
+              sizes="(max-width: 760px) 100vw, 640px"
             />
-            <div className="story-panel story-lead-panel">
-              <span className="story-number" aria-hidden="true">
-                01
-              </span>
-              <h3>{lead.title}</h3>
-              <p>{lead.text}</p>
-              <span className="story-lead-button">
-                {t.linkLabel} <ArrowIcon />
-              </span>
-            </div>
           </Link>
         )}
 
         {others.length > 0 && (
-          <div className={`story-grid story-grid-${Math.min(others.length, 3)}`}>
-            {others.map((item, i) => (
-              <Link
-                key={item.slug}
-                href={localePath(lang, `/stories/${item.slug}`)}
-                className={`story-card reveal story-${item.color} ${i % 2 ? 'arch-right' : 'arch-left'}`}
-              >
+          <div className="hm-cards" data-count={Math.min(others.length, 3)}>
+            {others.map((item) => (
+              <Link key={item.slug} href={localePath(lang, `/stories/${item.slug}`)} className="hm-card reveal">
                 <Photo
                   src={item.image}
                   alt={item.title}
                   crop={item.imageCrop}
-                  className="story-photo"
-                  sizes="(max-width: 600px) 100vw, 33vw"
+                  className="hm-card-photo"
+                  sizes="(max-width: 760px) 100vw, 380px"
                 />
-                <div className="story-panel">
-                  <span className="story-number" aria-hidden="true">
-                    {String(i + 2).padStart(2, '0')}
-                  </span>
-                  <h3>{item.title}</h3>
+                <h3>{item.title}</h3>
+                <div className="hm-card-foot">
                   <p>{item.text}</p>
-                  <span className="text-link">
-                    {t.linkLabel} <ArrowIcon />
-                  </span>
+                  <ArrowIcon />
                 </div>
               </Link>
             ))}

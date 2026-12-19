@@ -3,7 +3,7 @@ import Photo from '../Photo';
 import { ArrowIcon, ChatIcon, PhoneIcon } from '../Icons';
 import { company } from '../../lib/content';
 import { localePath } from '../../lib/i18n';
-import { richLines, withItalics } from './rich';
+import { richLines, richText, withItalics } from './rich';
 
 const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
 
@@ -14,6 +14,7 @@ function SplitHead({ block, as: Tag = 'h2' }) {
     <header className="sb-split-head reveal">
       {block.title && <Tag className="sb-split-title">{block.title}</Tag>}
       {block.caption && <p className="sb-caps">{block.caption}</p>}
+      {block.intro && <p className="sb-split-intro">{block.intro}</p>}
     </header>
   );
 }
@@ -143,7 +144,7 @@ export default function StoryBlock({ block, lang, t, business, flip, editorial =
                     {roman[i] || i + 1}
                   </span>
                   <h3>{item.title}</h3>
-                  {item.text && <p>{item.text}</p>}
+                  {item.text && richText(item.text)}
                   {item.note && <p className="sb-pillar-note">{item.note}</p>}
                 </li>
               ))}
@@ -169,7 +170,7 @@ export default function StoryBlock({ block, lang, t, business, flip, editorial =
         <section className="sb sb-services">
           <div className="container">
             <SplitHead block={block} />
-            <ol className="sb-card-grid" data-count={Math.min(block.items.length, 3)}>
+            <ol className="sb-card-grid" data-count={Math.min(block.items.length, 4)}>
               {block.items.map((item, i) => (
                 <li key={i} className="sb-card reveal">
                   <Photo src={item.image} alt={item.title} className="sb-card-photo" sizes="(max-width: 760px) 100vw, 33vw" />
@@ -195,6 +196,7 @@ export default function StoryBlock({ block, lang, t, business, flip, editorial =
                 <li key={i} className="reveal">
                   <Photo src={item.image} alt={item.title} className="sb-collection-photo" sizes="(max-width: 760px) 50vw, 20vw" />
                   <h3 className="sb-caps">{item.title}</h3>
+                  {item.text && <p className="sb-collection-text">{item.text}</p>}
                 </li>
               ))}
             </ul>
@@ -212,7 +214,8 @@ export default function StoryBlock({ block, lang, t, business, flip, editorial =
                 <li key={i} className="reveal">
                   <Photo src={item.image} alt={item.title} className="sb-audience-photo" sizes="(max-width: 760px) 100vw, 50vw" />
                   <h3>{item.title}</h3>
-                  {item.text && <p className="sb-caps">{item.text}</p>}
+                  {item.text &&
+                    (/\n|^[-•]\s/.test(item.text) ? <div className="sb-audience-text">{richText(item.text)}</div> : <p className="sb-caps">{item.text}</p>)}
                 </li>
               ))}
             </ul>
