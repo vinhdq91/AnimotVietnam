@@ -9,7 +9,6 @@ import { localePath } from '../../lib/i18n';
 export default function JournalSection({ t, lang, featured, posts }) {
   return (
     <section className="section journal" id="journal">
-      <div className="blob blob-journal" aria-hidden="true" />
       <div className="container">
         <header className="section-head reveal">
           <h2 className="section-title">{t.title}</h2>

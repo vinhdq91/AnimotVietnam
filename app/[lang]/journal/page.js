@@ -33,8 +33,7 @@ export default async function JournalPage({ params }) {
 
   return (
     <div className="journal-page">
-      <header className="story-hero journal-hero">
-        <div className="blob blob-story" aria-hidden="true" />
+      <header className="story-hero sky journal-hero">
         <div className="container story-hero-text">
           <h1 className="story-title hero-anim" style={{ '--d': '100ms' }}>
             {chapter.title}

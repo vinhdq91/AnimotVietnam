@@ -10,7 +10,9 @@ export default function HowWeWork({ t }) {
         <ol className="hm-steps">
           {t.steps.map((step, i) => (
             <li key={step.title} className="reveal">
-              <span className="hm-step-number">{String(i + 1).padStart(2, '0')}</span>
+              <span className="hm-step-number" aria-hidden="true">
+                {i + 1}
+              </span>
               <h3>{step.title}</h3>
               <p>{step.text}</p>
             </li>

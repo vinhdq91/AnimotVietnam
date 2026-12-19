@@ -4,7 +4,7 @@
   position: sticky;
   top: 0;
   z-index: 10;
-  background: var(--charcoal);
+  background: var(--night);
   color: #fff;
 }
 
@@ -131,7 +131,7 @@
 .admin-back {
   display: inline-block;
   margin-bottom: 12px;
-  color: var(--terracotta-dark);
+  color: var(--accent-dark);
 }
 
 .admin-tag {
@@ -146,7 +146,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--terracotta-dark);
+  color: var(--accent-dark);
   font: inherit;
   font-size: 0.85rem;
   text-decoration: underline;
@@ -324,7 +324,7 @@
 }
 
 .btn:focus-within {
-  outline: 2px solid var(--terracotta);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 
@@ -420,7 +420,7 @@
 }
 
 .admin-photos.is-small button[aria-pressed='true'] {
-  border-color: var(--terracotta);
+  border-color: var(--accent);
 }
 
 /* Photo framing: only the shapes the photo really has on the website */
@@ -495,7 +495,7 @@
 .admin-range input {
   display: block;
   width: 100%;
-  accent-color: var(--terracotta);
+  accent-color: var(--accent);
 }
 
 /* Story page blocks */
@@ -538,7 +538,7 @@
 }
 
 .admin-block-tools button:hover:not(:disabled) {
-  border-color: var(--terracotta);
+  border-color: var(--accent);
 }
 
 .admin-block-tools button:disabled,
@@ -681,7 +681,7 @@
 }
 
 .admin-tabs a[aria-current='page'] {
-  border-bottom-color: var(--terracotta);
+  border-bottom-color: var(--accent);
   color: var(--ink);
   font-weight: 600;
 }

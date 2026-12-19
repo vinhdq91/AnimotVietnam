@@ -412,7 +412,6 @@ export default function StoryBlock({ block, lang, t, business, flip, editorial =
         <section className="sb sb-contact">
           <div className="container">
             <div className="sb-contact-panel reveal">
-              <div className="blob blob-invitation" aria-hidden="true" />
               {block.title && <h2 className="invitation-title">{withItalics(block.title)}</h2>}
               {block.text && <p>{block.text}</p>}
               <div className="invitation-actions">

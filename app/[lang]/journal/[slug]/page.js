@@ -46,8 +46,7 @@ export default async function PostPage({ params }) {
 
   return (
     <article className={`story-page post-page story-color-${color}`}>
-      <header className="story-hero">
-        <div className="blob blob-story" aria-hidden="true" />
+      <header className="story-hero sky">
         <div className="container story-hero-text">
           <Link href={localePath(lang, '/journal')} className="story-back hero-anim">
             ← {t.back}

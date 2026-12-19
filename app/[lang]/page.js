@@ -11,7 +11,7 @@ export async function generateMetadata({ params }) {
   const { lang } = await params;
   if (!isLocale(lang)) return {};
   const { meta, hero } = await getHome(lang);
-  return pageMetadata({ lang, title: meta.title, description: meta.description, image: hero.image });
+  return pageMetadata({ lang, title: meta.title, description: meta.description, image: hero.image || '/images/share.jpg' });
 }
 
 export default async function HomePage({ params }) {

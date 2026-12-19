@@ -76,7 +76,7 @@ export default async function StoryPage({ params }) {
   return (
     <article className={`story-page story-color-${business.color} ${editorial ? 'is-editorial' : ''}`}>
       {editorial && business.heroLayout === 'wide' ? (
-        <header className="story-hero story-wide">
+        <header className="story-hero sky story-wide">
           <div className="container">
             <p className="kicker hero-anim" style={{ '--d': '0ms' }}>
               Animot · {shortName}
@@ -105,7 +105,7 @@ export default async function StoryPage({ params }) {
           </div>
         </header>
       ) : editorial ? (
-        <header className="story-hero story-split">
+        <header className="story-hero sky story-split">
           <div className="container story-split-inner">
             <div className="story-split-text">
               <p className="kicker hero-anim" style={{ '--d': '0ms' }}>
@@ -132,8 +132,7 @@ export default async function StoryPage({ params }) {
           </div>
         </header>
       ) : (
-        <header className="story-hero">
-          <div className="blob blob-story" aria-hidden="true" />
+        <header className="story-hero sky">
           <div className="container story-hero-text">
             <Link href={localePath(lang, '#stories')} className="story-back hero-anim" style={{ '--d': '0ms' }}>
               ← {t.back}

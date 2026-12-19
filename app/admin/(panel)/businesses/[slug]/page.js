@@ -27,7 +27,10 @@ export default async function EditBusiness({ params, searchParams }) {
   if (!row) notFound();
 
   const base = `/admin/businesses/${slug}`;
-  const shapes = productPhotoShapes({ big: order?.[0]?.slug === slug, headline: row.headline_vi, layout: row.hero_layout });
+  const big = order?.[0]?.slug === slug;
+  // As the big box, Brand Gifts shows "3 Phải" on the homepage instead of its photo
+  const noHome = big && slug === 'brand-gifts' && blocks.some((block) => block.type === 'pillars' && block.visible);
+  const shapes = productPhotoShapes({ big, noHome, headline: row.headline_vi, layout: row.hero_layout });
 
   return (
     <>
@@ -59,7 +62,11 @@ export default async function EditBusiness({ params, searchParams }) {
         <EditForm action={saveBusiness.bind(null, slug)}>
           <section className="admin-section">
             <h2>Photo</h2>
-            <p className="admin-muted">One photo, used in the homepage box and at the top of the product page.</p>
+            <p className="admin-muted">
+              {noHome
+                ? 'Shown at the top of the product page. The homepage box shows the numbered points of this page (“3 Phải”) instead of a photo.'
+                : 'One photo, used in the homepage box and at the top of the product page.'}
+            </p>
             <ImageField value={row.cover} crop={row.cover_crop} photos={photos} shapes={shapes} />
           </section>
 

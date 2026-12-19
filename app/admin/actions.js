@@ -143,6 +143,7 @@ const parentOf = (block) =>
   block.post_id ? readParent(`post:${block.post_id}`) : readParent(`business:${block.business_slug}`);
 
 function refreshPublic() {
+  updateTag(HOME_TAG); // the homepage shows the Brand Gifts points
   updateTag(STORY_TAG);
   updateTag(JOURNAL_TAG);
 }
@@ -360,7 +361,6 @@ export async function savePost(id, _state, formData) {
   // Only one featured post at a time
   if (row.featured) await supabase.from('journal_posts').update({ featured: false }).neq('id', String(id)).eq('featured', true);
   refreshPublic();
-  updateTag(HOME_TAG);
   return saved();
 }
 

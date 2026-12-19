@@ -16,7 +16,6 @@ export default function GlobalNotFound() {
     <html lang="vi" className={fontVariables} suppressHydrationWarning>
       <body>
         <main className="not-found">
-          <div className="blob blob-not-found" aria-hidden="true" />
           <div className="container not-found-inner">
             <Logo href="/" src={company.logo} />
             <p className="kicker not-found-code">404</p>
