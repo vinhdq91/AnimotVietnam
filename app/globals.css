@@ -390,7 +390,7 @@ a:hover .text-link svg {
   background: var(--ink);
 }
 
-/* Five menu items: tighter between the full menu and the phone menu */
+/* Five menu items on one line with the logo */
 @media (min-width: 1101px) {
   .main-nav {
     gap: 22px;
@@ -437,26 +437,34 @@ a:hover .text-link svg {
   color: var(--cream);
 }
 
-.menu-toggle {
-  display: none;
-  background: none;
-  border: 0;
-  padding: 6px;
-  color: var(--ink);
-  cursor: pointer;
-}
-
+/* Phones and tablets: the whole menu stays visible, on its own row under the logo.
+   While scrolling, the logo row slides away and the menu row stays on screen. */
 @media (max-width: 1100px) {
   :root {
-    --header-h: 72px;
+    --header-h: 64px;
+  }
+
+  html {
+    scroll-padding-top: 108px;
+  }
+
+  .site-header {
+    top: calc(-1 * var(--header-h));
+  }
+
+  .header-inner {
+    flex-wrap: wrap;
+    gap: 0 24px;
+    height: auto;
+  }
+
+  .logo,
+  .header-actions {
+    height: var(--header-h);
   }
 
   .logo img {
     height: 36px;
-  }
-
-  .menu-toggle {
-    display: inline-flex;
   }
 
   .header-zalo span {
@@ -468,36 +476,38 @@ a:hover .text-link svg {
   }
 
   .main-nav {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    flex-direction: column;
-    gap: 0;
-    padding: 8px var(--gutter) 24px;
-    background: var(--cream);
-    border-bottom: 1px solid var(--line);
-    box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.15);
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(-8px);
-    transition: opacity 0.25s, transform 0.25s var(--ease), visibility 0.25s;
-  }
-
-  .site-header.is-open .main-nav {
-    opacity: 1;
-    visibility: visible;
-    transform: none;
+    order: 1;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 clamp(14px, 4vw, 32px);
+    width: 100%;
+    padding: 4px 0 8px;
+    border-top: 1px solid var(--line);
   }
 
   .main-nav a {
-    padding: 14px 0;
-    border-bottom: 1px solid var(--line);
-    font-size: 14px;
+    padding: 8px 0;
+    font-size: 12px;
+    letter-spacing: 0.04em;
   }
 
   .main-nav a::after {
-    display: none;
+    bottom: 4px;
+  }
+}
+
+/* Very narrow phones: keep the logo and buttons on one row */
+@media (max-width: 359px) {
+  .header-inner {
+    column-gap: 8px;
+  }
+
+  .logo img {
+    height: 28px;
+  }
+
+  .header-actions {
+    gap: 8px;
   }
 }
 

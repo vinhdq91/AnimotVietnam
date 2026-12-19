@@ -50,6 +50,12 @@ export default async function AdminHome() {
           issues: productIssues(b, blocks),
         }))}
       />
+
+      <p className="admin-footnote">
+        <Link href="/admin/photos" className="admin-link">
+          See all uploaded photos and delete unused ones
+        </Link>
+      </p>
     </>
   );
 }

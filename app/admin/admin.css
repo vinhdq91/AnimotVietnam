@@ -40,6 +40,64 @@
   border-bottom-color: currentColor;
 }
 
+/* "Pages": the list that opens under the mouse */
+
+.admin-menu {
+  position: relative;
+  display: flex;
+}
+
+.admin-menu-panel {
+  position: absolute;
+  top: 100%;
+  left: -20px;
+  padding-top: 10px; /* keeps the list open while the mouse moves down to it */
+}
+
+.admin-menu-panel > div {
+  display: flex;
+  gap: 8px;
+  padding: 16px 8px;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
+}
+
+.admin-menu-panel section {
+  display: flex;
+  flex-direction: column;
+  min-width: 240px;
+}
+
+.admin-menu-panel p {
+  margin: 0;
+  padding: 4px 12px 6px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.admin-header nav .admin-menu-panel a {
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.admin-header nav .admin-menu-panel a:hover,
+.admin-header nav .admin-menu-panel a:focus-visible {
+  background: var(--cream-deep);
+}
+
+.admin-header nav .admin-menu-panel a[aria-current='page'] {
+  font-weight: 600;
+}
+
+.admin-footnote {
+  margin-top: 32px;
+  font-size: 0.9rem;
+}
+
 .admin-header .btn-outline {
   border-color: rgba(255, 255, 255, 0.5);
   background: none;
@@ -81,6 +139,7 @@
   border-radius: 999px;
   background: var(--sand);
   font-size: 0.75rem;
+  white-space: nowrap;
 }
 
 .admin-link {

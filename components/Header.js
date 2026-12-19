@@ -1,22 +1,20 @@
 'use client';
 
-import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import Logo from './Logo';
-import { ChatIcon, CloseIcon, MenuIcon } from './Icons';
+import { ChatIcon } from './Icons';
 import { company } from '../lib/content';
 import { localePath, locales } from '../lib/i18n';
 
 export default function Header({ lang, t }) {
-  const [open, setOpen] = useState(false);
   const pathname = usePathname() || localePath(lang);
 
   // Same page in the other language: /journal <-> /en/journal
   const rest = pathname.replace(/^\/(vi|en)(?=\/|$)/, '').replace(/^\/$/, '');
 
   return (
-    <header className={`site-header ${open ? 'is-open' : ''}`}>
+    <header className="site-header">
       <div className="container header-inner">
         <Logo href={localePath(lang)} src={company.logo} />
 
@@ -29,7 +27,6 @@ export default function Header({ lang, t }) {
                 href={localePath(lang, item.href)}
                 className={current ? 'is-active' : ''}
                 aria-current={current ? 'page' : undefined}
-                onClick={() => setOpen(false)}
               >
                 {item.label}
               </Link>
@@ -56,16 +53,6 @@ export default function Header({ lang, t }) {
             <ChatIcon />
             <span>{t.zalo}</span>
           </a>
-
-          <button
-            type="button"
-            className="menu-toggle"
-            aria-expanded={open}
-            aria-label={open ? t.close : t.menu}
-            onClick={() => setOpen((v) => !v)}
-          >
-            {open ? <CloseIcon /> : <MenuIcon />}
-          </button>
         </div>
       </div>
     </header>
