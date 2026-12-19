@@ -19,8 +19,20 @@ export default function EditForm({ action, children }) {
   useEffect(() => {
     if (!dirty) return;
     const warn = (event) => event.preventDefault();
+    // Links inside Admin do not leave the page, so the browser does not warn by itself
+    const onClick = (event) => {
+      const link = event.target.closest?.('a[href]');
+      if (!link || link.target === '_blank' || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (window.confirm('You have changes that are not saved. Leave without saving?')) return;
+      event.preventDefault();
+      event.stopPropagation();
+    };
     window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
+    document.addEventListener('click', onClick, true);
+    return () => {
+      window.removeEventListener('beforeunload', warn);
+      document.removeEventListener('click', onClick, true);
+    };
   }, [dirty]);
 
   // Not <form action>: React would empty the fields when saving fails.

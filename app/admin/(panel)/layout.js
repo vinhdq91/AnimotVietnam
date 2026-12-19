@@ -1,4 +1,6 @@
+import { Suspense } from 'react';
 import Link from 'next/link';
+import AdminNav from '../../../components/admin/AdminNav';
 import { signOut } from '../actions';
 
 // Each page checks the login itself (requireUser). This is only the frame.
@@ -10,15 +12,9 @@ export default function PanelLayout({ children }) {
           <Link href="/admin" className="admin-brand">
             Animot Admin
           </Link>
-          <nav aria-label="Admin">
-            <Link href="/admin">Content</Link>
-            <Link href="/admin/journal">Journal</Link>
-            <Link href="/admin/photos">Photos</Link>
-            <Link href="/admin/newsletter">Newsletter</Link>
-            <a href="/" target="_blank" rel="noopener noreferrer">
-              View site
-            </a>
-          </nav>
+          <Suspense fallback={<nav />}>
+            <AdminNav />
+          </Suspense>
           <form action={signOut}>
             <button type="submit" className="btn btn-outline btn-small">
               Log out

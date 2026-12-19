@@ -17,6 +17,7 @@ export default function ValuesField({
   max = 12,
   showText = true,
   textLabel = 'Text',
+  photoHint = '',
 }) {
   const empty = { image: '', title_vi: '', text_vi: '', note_vi: '', link_vi: '', url_vi: '', title_en: '', text_en: '', note_en: '', link_en: '', url_en: '' };
   const [rows, setRows] = useState(() => items.map((item, i) => ({ ...empty, ...item, key: `saved-${i}` })));
@@ -60,13 +61,7 @@ export default function ValuesField({
       <h2>
         {label}s ({rows.length})
       </h2>
-      <p className="admin-muted">
-        {!pictures
-          ? 'Each point shows its number (I, II, III…), title, text and an optional small note.'
-          : label === 'Value'
-            ? 'Each value shows its number, picture, title and text. The pictures switch sides from one value to the next.'
-            : `Each ${label.toLowerCase()} has a picture and a title${showText ? ' and a short text' : ''}.`}
-      </p>
+      {photoHint && <p className="admin-muted">{photoHint} Photos are shown centred.</p>}
 
       <ol className="admin-values-list">
         {rows.map((row, i) => (
@@ -111,7 +106,7 @@ export default function ValuesField({
                   {showText && (
                     <label className="admin-field">
                       <span>{textLabel}</span>
-                      <textarea name={`values.${i}.text_${code}`} defaultValue={row[`text_${code}`]} rows={3} />
+                      <textarea name={`values.${i}.text_${code}`} defaultValue={row[`text_${code}`]} rows={5} />
                     </label>
                   )}
                   {note && (

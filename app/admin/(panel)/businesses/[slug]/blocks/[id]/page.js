@@ -15,5 +15,5 @@ export default async function EditStoryBlock({ params }) {
   if (error && error.code !== '22P02') throw error; // 22P02 = not a valid id
   if (!block) notFound();
 
-  return <BlockEditor supabase={supabase} block={block} back={`/admin/businesses/${slug}`} backLabel="Story page" />;
+  return <BlockEditor supabase={supabase} block={block} back={`/admin/businesses/${slug}?tab=sections`} backLabel="Page sections" />;
 }

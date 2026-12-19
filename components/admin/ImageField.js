@@ -2,14 +2,14 @@
 
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useRef, useState } from 'react';
-import { readCrop } from '../../lib/crop';
+import { hasPhoto, readCrop } from '../../lib/crop';
 import CropEditor from './CropEditor';
 import { uploadPhoto } from './upload';
 
 // Choose the photo of a chapter or business (upload a new one, or pick from the library),
 // then frame it in the shapes it has on the website.
 export default function ImageField({ value, crop: savedCrop, photos, shapes, name = 'image', cropName = 'crop' }) {
-  const [src, setSrc] = useState(value ?? '');
+  const [src, setSrc] = useState(hasPhoto(value) ? value : '');
   const [crop, setCrop] = useState(readCrop(savedCrop));
   const [library, setLibrary] = useState(photos);
   const [busy, setBusy] = useState(false);

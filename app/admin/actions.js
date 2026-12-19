@@ -88,8 +88,6 @@ export async function saveBusiness(slug, _state, formData) {
 
   row.color = formData.get('color');
   if (!colors.includes(row.color)) return fail('Please choose a colour.');
-  row.sort_order = Number(formData.get('sort_order'));
-  if (!Number.isInteger(row.sort_order) || row.sort_order < 0 || row.sort_order > 999) return fail('Order must be a number from 0 to 999.');
   row.published = formData.get('published') === 'on';
   row.hero_layout = formData.get('hero_layout') === 'wide' ? 'wide' : 'split';
   const ctaUrl = clean(formData.get('cta_url'));
@@ -109,6 +107,25 @@ export async function saveBusiness(slug, _state, formData) {
   updateTag(HOME_TAG);
   updateTag(STORY_TAG);
   return saved();
+}
+
+// The first product is the big box on the homepage
+export async function moveBusiness(slug, direction) {
+  const { supabase } = await requireUser();
+  const { data: list, error } = await supabase.from('businesses').select('slug').order('sort_order').order('slug');
+  if (error) return fail('Could not change the order. Please try again.');
+
+  const slugs = list.map((row) => row.slug);
+  const from = slugs.indexOf(String(slug));
+  const to = from + (direction === 'up' ? -1 : 1);
+  if (from < 0 || to < 0 || to >= slugs.length) return { ok: true };
+  [slugs[from], slugs[to]] = [slugs[to], slugs[from]];
+
+  const results = await Promise.all(slugs.map((s, i) => supabase.from('businesses').update({ sort_order: i + 1 }).eq('slug', s)));
+  updateTag(HOME_TAG);
+  updateTag(STORY_TAG);
+  refresh();
+  return results.some((result) => result.error) ? fail('Could not change the order. Please try again.') : { ok: true };
 }
 
 // ---------- Blocks (story pages and journal posts) ----------
@@ -244,7 +261,7 @@ export async function moveBlock(id, direction) {
 
   const { data: page, error } = await supabase
     .from('story_blocks')
-    .select('id')
+    .select('id, visible')
     .eq(owner.column, owner.id)
     .order('sort_order')
     .order('id');
@@ -253,8 +270,11 @@ export async function moveBlock(id, direction) {
   // Renumber the whole page, so the order is always clean
   const ids = page.map((row) => row.id);
   const from = ids.indexOf(block.id);
-  const to = from + (direction === 'up' ? -1 : 1);
-  if (to < 0 || to >= ids.length) return { ok: true };
+  const step = direction === 'up' ? -1 : 1;
+  // Hidden blocks are listed apart in Admin, so step over them
+  let to = from + step;
+  while (page[to] && page[to].visible !== page[from].visible) to += step;
+  if (!page[to]) return { ok: true };
   [ids[from], ids[to]] = [ids[to], ids[from]];
 
   const results = await Promise.all(
@@ -327,9 +347,8 @@ export async function savePost(id, _state, formData) {
   if (imageError) return fail(imageError);
   row.cover = image;
   row.cover_crop = crop;
-  const thumb = clean(formData.get('thumb'));
-  if (thumb && !isAllowedImage(thumb)) return fail('The small photo is not allowed. Please choose it again.');
-  row.thumb = thumb || null;
+  // The small second photo was only used by the homepage Journal section, which is hidden:
+  // it has no field in Admin now, and a saved one is left as it is.
 
   const { data, error } = await supabase.from('journal_posts').update(row).eq('id', String(id)).select('id');
   if (error?.code === '23505') return fail('Another post already uses this address. Please change it.');

@@ -46,7 +46,7 @@ export default function CropEditor({ src, crop, onChange, shapes }) {
 
   return (
     <div className="admin-crop">
-      <div className="admin-crop-frames">
+      <div className="admin-crop-frames" data-count={shapes.length}>
         {shapes.map((shape) => (
           <figure key={shape.label}>
             <div
@@ -65,7 +65,9 @@ export default function CropEditor({ src, crop, onChange, shapes }) {
       </div>
 
       <div className="admin-crop-controls">
-        <p className="admin-muted">Drag the photo to choose what stays in view.</p>
+        <p className="admin-muted">
+          {shapes.length > 1 ? 'These are the shapes on the website. ' : 'This is the shape on the website. '}Drag the photo to choose what stays in view.
+        </p>
         <label className="admin-range">
           <span>Zoom</span>
           <input
@@ -77,16 +79,19 @@ export default function CropEditor({ src, crop, onChange, shapes }) {
             onChange={(e) => update({ zoom: Number(e.target.value) })}
           />
         </label>
-        <label className="admin-range">
-          <span>Left · right</span>
-          <input type="range" min="0" max="100" step="1" value={value.x} onChange={(e) => update({ x: Number(e.target.value) })} />
-        </label>
-        <label className="admin-range">
-          <span>Top · bottom</span>
-          <input type="range" min="0" max="100" step="1" value={value.y} onChange={(e) => update({ y: Number(e.target.value) })} />
-        </label>
+        <details>
+          <summary>Move with sliders instead</summary>
+          <label className="admin-range">
+            <span>Left · right</span>
+            <input type="range" min="0" max="100" step="1" value={value.x} onChange={(e) => update({ x: Number(e.target.value) })} />
+          </label>
+          <label className="admin-range">
+            <span>Top · bottom</span>
+            <input type="range" min="0" max="100" step="1" value={value.y} onChange={(e) => update({ y: Number(e.target.value) })} />
+          </label>
+        </details>
         <button type="button" className="admin-link" onClick={() => onChange(defaultCrop)}>
-          Reset framing
+          Centre the photo
         </button>
       </div>
     </div>

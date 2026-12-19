@@ -5,14 +5,11 @@ import EditForm from '../../../../../components/admin/EditForm';
 import ImageField from '../../../../../components/admin/ImageField';
 import { DeletePostButton } from '../../../../../components/admin/NewPostButton';
 import { requireUser } from '../../../../../lib/admin/auth';
-import { blockSummary, blockTypeList, blockTypes } from '../../../../../lib/admin/blocks';
+import { blockRow, postBlockGroups } from '../../../../../lib/admin/blocks';
 import { languages } from '../../../../../lib/admin/fields';
 import { listPhotos } from '../../../../../lib/admin/photos';
 import { photoShapes } from '../../../../../lib/crop';
 import { savePost } from '../../../actions';
-
-// Journal posts use the story blocks, minus the ones that only make sense on a business page
-const postBlockTypes = blockTypeList.filter((t) => !['offer', 'pillars', 'products', 'strip', 'services', 'collection', 'audience', 'steps', 'studio', 'choices', 'models', 'cta_band'].includes(t.type));
 
 export default async function EditPost({ params }) {
   const { id } = await params;
@@ -49,7 +46,7 @@ export default async function EditPost({ params }) {
             <input name="published" type="checkbox" defaultChecked={post.published} /> Published
           </label>
           <label className="admin-check">
-            <input name="featured" type="checkbox" defaultChecked={post.featured} /> Featured on the homepage
+            <input name="featured" type="checkbox" defaultChecked={post.featured} /> Featured: shown large at the top of the Journal
           </label>
         </div>
 
@@ -98,25 +95,15 @@ export default async function EditPost({ params }) {
           </label>
         </div>
         <p className="admin-muted">Changing the address of a published post breaks links that were already shared.</p>
-
-        <details>
-          <summary>Small second photo (only when featured on the homepage)</summary>
-          <ImageField value={post.thumb} photos={photos} name="thumb" />
-        </details>
       </EditForm>
 
       <h2 id="blocks">Post content</h2>
-      <p className="admin-muted">The blocks of the post, in this order. New blocks start hidden.</p>
+      <p className="admin-muted">Everything below the cover photo, in the order visitors see it.</p>
       <BlockList
         parent={`post:${post.id}`}
         editBase={`/admin/journal/${post.id}/blocks`}
-        types={postBlockTypes}
-        blocks={(blocks ?? []).map((block) => ({
-          id: block.id,
-          visible: block.visible,
-          typeName: blockTypes[block.type]?.name ?? block.type,
-          summary: blockSummary(block),
-        }))}
+        groups={postBlockGroups}
+        blocks={(blocks ?? []).map(blockRow)}
       />
 
       <DeletePostButton id={post.id} title={post.title_vi} />

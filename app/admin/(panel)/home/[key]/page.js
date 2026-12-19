@@ -24,7 +24,7 @@ export default async function EditChapter({ params }) {
   return (
     <>
       <Link href="/admin" className="admin-back">
-        ← Content
+        ← Pages
       </Link>
       <h1>{chapter.name}</h1>
       {chapter.note && <p className="admin-muted">{chapter.note}</p>}

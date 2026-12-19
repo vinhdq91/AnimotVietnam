@@ -31,13 +31,17 @@ function Field({ field, name, value }) {
 }
 
 // Vietnamese and English side by side. `chapter` is anything with a list of `fields`.
-export default function ChapterFields({ chapter, row }) {
+// Fields marked `advanced` are drawn apart, under "More settings".
+export default function ChapterFields({ chapter, row, advanced = false }) {
+  const fields = chapter.fields.filter((field) => Boolean(field.advanced) === advanced);
+  if (!fields.length) return null;
+
   return (
     <div className="admin-languages">
       {languages.map(({ code, name }) => (
         <fieldset key={code} lang={code}>
           <legend>{name}</legend>
-          {chapter.fields.map((field) => (
+          {fields.map((field) => (
             <Field key={field.name} field={field} name={`${code}.${field.name}`} value={row[`content_${code}`]?.[field.name]} />
           ))}
         </fieldset>

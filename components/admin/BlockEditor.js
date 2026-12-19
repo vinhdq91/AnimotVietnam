@@ -5,13 +5,14 @@ import GalleryField from './GalleryField';
 import ImageField from './ImageField';
 import ValuesField from './ValuesField';
 import { saveBlock } from '../../app/admin/actions';
-import { blockTypes } from '../../lib/admin/blocks';
+import { blockSummary, blockTypes } from '../../lib/admin/blocks';
 import { listPhotos } from '../../lib/admin/photos';
 
 // The edit page of one block, for story pages and journal posts alike
 export default async function BlockEditor({ supabase, block, back, backLabel }) {
   const def = blockTypes[block.type];
   const options = def.values === true ? {} : def.values || {};
+  const isNew = !block.visible && !Object.keys(block.content_vi ?? {}).length; // shows on the page once it is saved
   const photos = def.image || def.gallery || (def.values && options.pictures !== false) ? await listPhotos(supabase) : [];
 
   return (
@@ -19,14 +20,13 @@ export default async function BlockEditor({ supabase, block, back, backLabel }) 
       <Link href={back} className="admin-back">
         ← {backLabel}
       </Link>
-      <h1>{def.name}</h1>
-      {def.note && <p className="admin-muted">{def.note}</p>}
+      <h1>{isNew ? `New: ${def.name}` : blockSummary(block)}</h1>
+      <p className="admin-muted">
+        {!isNew && <strong>{def.name}. </strong>}
+        {def.note}
+      </p>
 
       <EditForm action={saveBlock.bind(null, block.id)}>
-        <label className="admin-check">
-          <input name="visible" type="checkbox" defaultChecked={block.visible} /> Show on the page
-        </label>
-
         {def.image && <ImageField value={block.image} crop={block.image_crop} photos={photos} shapes={def.image} />}
         {def.gallery && <GalleryField value={block.gallery} photos={photos} />}
         {def.url && (
@@ -57,6 +57,17 @@ export default async function BlockEditor({ supabase, block, back, backLabel }) 
             }))}
           />
         )}
+
+        {def.fields.some((field) => field.advanced) && (
+          <details className="admin-section admin-more">
+            <summary>More settings: button at the top of the page</summary>
+            <ChapterFields chapter={def} row={block} advanced />
+          </details>
+        )}
+
+        <label className="admin-check">
+          <input name="visible" type="checkbox" defaultChecked={block.visible || isNew} /> Show on the page
+        </label>
       </EditForm>
     </>
   );
