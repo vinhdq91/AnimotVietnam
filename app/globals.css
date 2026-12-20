@@ -326,6 +326,7 @@ a:hover .text-link svg {
 .logo {
   display: inline-flex;
   align-items: center;
+  gap: 12px;
   flex-shrink: 0;
 }
 
@@ -384,11 +385,12 @@ a:hover .text-link svg {
 
 .main-nav a:hover::after,
 .main-nav a.is-active::after {
-  background: var(--yellow);
+  transform: scaleX(1);
 }
 
-.main-nav a.is-active::after {
-  background: var(--ink);
+/* The page you are on: yellow text and line */
+.main-nav a.is-active {
+  color: var(--yellow);
 }
 
 /* Five menu items on one line with the logo */
@@ -474,6 +476,10 @@ a:hover .text-link svg {
     height: var(--header-h);
   }
 
+  .logo {
+    gap: 10px;
+  }
+
   .logo img {
     height: 36px;
   }
@@ -513,8 +519,20 @@ a:hover .text-link svg {
     column-gap: 8px;
   }
 
+  .logo {
+    gap: 6px;
+  }
+
   .logo img {
-    height: 28px;
+    height: 26px;
+  }
+
+  .site-header .logo-name {
+    font-size: 22px;
+  }
+
+  .site-header .logo-tagline {
+    font-size: 10px;
   }
 
   .header-actions {

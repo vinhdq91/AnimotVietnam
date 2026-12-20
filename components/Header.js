@@ -16,7 +16,7 @@ export default function Header({ lang, t }) {
   return (
     <header className="site-header">
       <div className="container header-inner">
-        <Logo href={localePath(lang)} src={company.logo} />
+        <Logo href={localePath(lang)} src={company.logo} icon={company.logoIcon} />
 
         <nav className="main-nav" aria-label="Main">
           {t.nav.map((item) => {
