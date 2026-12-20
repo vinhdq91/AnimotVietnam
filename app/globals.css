@@ -513,8 +513,8 @@ a:hover .text-link svg {
   }
 }
 
-/* Very narrow phones: keep the logo and buttons on one row */
-@media (max-width: 359px) {
+/* Narrow phones: keep the logo and buttons on one row */
+@media (max-width: 379px) {
   .header-inner {
     column-gap: 8px;
   }
@@ -2426,13 +2426,9 @@ div.story-lead > p:last-child {
 /* ---------- Editorial blocks (Kinusaiga layout) ---------- */
 
 /* A long one-line headline: smaller, with a wider text column */
+/* a long sentence: same letters, smaller */
 .story-headline.is-long {
-  text-wrap: balance;
-  font-family: var(--font-serif-stack); /* a long sentence stays calm */
-  font-weight: 500;
-  text-transform: none;
-  font-size: clamp(2.4rem, 4.2vw, 3.3rem);
-  line-height: 1.12;
+  font-size: clamp(2.1rem, 4.2vw, 3.6rem);
 }
 
 @media (min-width: 901px) {
@@ -2788,7 +2784,7 @@ div.story-lead > p:last-child {
 .hm-lead-musts,
 .hm-number-word,
 .hm-invite h2,
-.story-headline:not(.is-long),
+.story-headline,
 .story-title,
 .sb-closing-title,
 .invitation-title,
