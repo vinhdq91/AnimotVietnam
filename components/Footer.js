@@ -20,7 +20,7 @@ export default function Footer({ lang, t }) {
 
       <div className="container footer-grid">
         <div className="footer-brand">
-          <Logo href={localePath(lang)} src={company.logoLight} className="logo-light" />
+          <Logo href={localePath(lang)} />
           <p>{f.blurb}</p>
         </div>
 

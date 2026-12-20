@@ -4,7 +4,6 @@
 import Link from 'next/link';
 import Logo from '../components/Logo';
 import { fontVariables } from '../lib/fonts';
-import { company } from '../lib/content';
 import './globals.css';
 
 export const metadata = {
@@ -17,7 +16,7 @@ export default function GlobalNotFound() {
       <body>
         <main className="not-found">
           <div className="container not-found-inner">
-            <Logo href="/" src={company.logo} icon={company.logoIcon} />
+            <Logo href="/" />
             <p className="kicker not-found-code">404</p>
             <h1 className="section-title">Trang này chưa có câu chuyện</h1>
             <p>Trang bạn tìm không tồn tại hoặc đã được chuyển đi.</p>
