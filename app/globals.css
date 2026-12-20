@@ -2805,7 +2805,8 @@ div.story-lead > p:last-child {
   background: linear-gradient(168deg, var(--indigo) 0, var(--violet) 45%, var(--magenta) 75%, var(--coral) 100%);
 }
 
-/* ...and no box at all at the top of a page. The bottom fades out, so nothing looks cut off. */
+/* ...and no box at all at the top of a page. A wide picture fades out at the bottom, so nothing looks cut off;
+   a picture beside the text gets a bigger place, which runs a little past the column on large screens. */
 .sky .photo.is-cutout {
   aspect-ratio: 2 / 1;
   overflow: visible;
@@ -2816,8 +2817,49 @@ div.story-lead > p:last-child {
 .sky .photo.is-cutout img {
   object-fit: contain;
   object-position: 50% 100%;
+}
+
+.sky .story-wide-photo.is-cutout img {
   -webkit-mask-image: linear-gradient(to top, transparent 0, #000 15%);
   mask-image: linear-gradient(to top, transparent 0, #000 15%);
+}
+
+.sky .story-split-photo.is-cutout {
+  aspect-ratio: 4 / 3;
+}
+
+/* Bigger than its place (the size slider in Admin): it grows evenly to both sides, behind the texts */
+.story-hero:has(.is-cutout) {
+  overflow-x: clip;
+}
+
+.story-hero .photo.is-cutout {
+  width: calc(100% * var(--size, 1));
+  margin-inline: calc(50% * (1 - var(--size, 1)));
+}
+
+.story-hero:has(.is-cutout) :is(.story-split-text, .story-wide-top) {
+  position: relative;
+  z-index: 1;
+}
+
+.sky .story-split-photo.is-cutout img {
+  object-position: 50% 50%;
+}
+
+@media (min-width: 901px) {
+  .story-split-inner:has(.is-cutout) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    gap: clamp(20px, 3vw, 40px);
+  }
+
+  .story-hero .story-split-photo.is-cutout {
+    --past: clamp(20px, (100vw - 1200px) / 2, 180px);
+    --width: calc((100% + 20px + var(--past)) * var(--size, 1));
+    --right: calc(-1 * var(--past) - (var(--size, 1) - 1) * 20% * var(--size, 1));
+    width: var(--width);
+    margin: calc(-40px * var(--size, 1)) var(--right) calc(-40px * var(--size, 1)) calc(100% - var(--width) - var(--right));
+  }
 }
 
 /* The blue-to-orange ribbon on cream, behind rows of photos. Two shapes, so it does not repeat.

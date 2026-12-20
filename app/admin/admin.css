@@ -460,6 +460,19 @@
   cursor: grabbing;
 }
 
+/* See-through pictures: the same colours behind them as on the website */
+.admin-crop-frame.is-cutout {
+  background: linear-gradient(168deg, var(--indigo) 0, var(--violet) 45%, var(--magenta) 75%, var(--coral) 100%);
+}
+
+.admin-crop-frame.is-whole {
+  cursor: default;
+}
+
+.admin-crop .admin-crop-frame.is-whole img {
+  object-fit: contain;
+}
+
 .admin-crop-frame img {
   position: absolute;
   inset: 0;

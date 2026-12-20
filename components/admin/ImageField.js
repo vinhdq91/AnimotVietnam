@@ -2,13 +2,13 @@
 
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useRef, useState } from 'react';
-import { hasPhoto, readCrop } from '../../lib/crop';
+import { hasPhoto, isCutout, readCrop } from '../../lib/crop';
 import CropEditor from './CropEditor';
 import { uploadPhoto } from './upload';
 
 // Choose the photo of a chapter or business (upload a new one, or pick from the library),
 // then frame it in the shapes it has on the website.
-export default function ImageField({ value, crop: savedCrop, photos, shapes, name = 'image', cropName = 'crop' }) {
+export default function ImageField({ value, crop: savedCrop, photos, shapes, cutoutShapes, name = 'image', cropName = 'crop' }) {
   const [src, setSrc] = useState(hasPhoto(value) ? value : '');
   const [crop, setCrop] = useState(readCrop(savedCrop));
   const [library, setLibrary] = useState(photos);
@@ -56,7 +56,7 @@ export default function ImageField({ value, crop: savedCrop, photos, shapes, nam
           <img src={src} alt="" />
         </div>
       ) : src ? (
-        <CropEditor src={src} crop={crop} onChange={(next) => setCrop(readCrop(next))} shapes={shapes} />
+        <CropEditor src={src} crop={crop} onChange={(next) => setCrop(readCrop(next))} shapes={isCutout(src) && cutoutShapes ? cutoutShapes : shapes} />
       ) : (
         <div className="admin-image-preview">
           <span>No photo</span>

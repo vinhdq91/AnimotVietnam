@@ -51,7 +51,8 @@ export default async function StoryPage({ params }) {
   // a long one-line headline (e.g. the Kinusaiga sentence) is set smaller
   const headlineClass = `story-headline hero-anim ${business.headline.replace(/\*/g, '').length > 28 && !business.headline.includes('\n') ? 'is-long' : ''}`;
 
-  const heroCrop = isCutout(business.image) ? null : business.imageCrop; // a cut-out is always shown whole here
+  const heroCrop = isCutout(business.image) ? null : business.imageCrop; // a cut-out is not cropped here, it only has a size
+  const heroSize = { '--size': business.imageCrop?.size ?? 1 };
 
   const actions = (
     <div className="story-split-actions hero-anim" style={{ '--d': '300ms' }}>
@@ -95,7 +96,7 @@ export default async function StoryPage({ params }) {
                 {actions}
               </div>
             </div>
-            <div className="hero-anim" style={{ '--d': '250ms' }}>
+            <div className="hero-anim" style={{ '--d': '250ms', ...heroSize }}>
               <Photo
                 src={business.image}
                 alt={business.title}
@@ -122,13 +123,13 @@ export default async function StoryPage({ params }) {
               </div>
               {actions}
             </div>
-            <div className="hero-anim" style={{ '--d': '150ms' }}>
+            <div className="hero-anim" style={{ '--d': '150ms', ...heroSize }}>
               <Photo
                 src={business.image}
                 alt={business.title}
                 crop={heroCrop}
                 className="story-split-photo"
-                sizes="(max-width: 900px) 100vw, 50vw"
+                sizes={isCutout(business.image) ? '(max-width: 900px) 160vw, 75vw' : '(max-width: 900px) 100vw, 50vw'}
                 preload
               />
             </div>

@@ -2,13 +2,15 @@
 
 /* eslint-disable @next/next/no-img-element */
 import { useRef } from 'react';
-import { cropStyle, defaultCrop, MAX_ZOOM } from '../../lib/crop';
+import { cropStyle, defaultCrop, isCutout, MAX_SIZE, MAX_ZOOM } from '../../lib/crop';
 
 // Drag the photo (or use the sliders) to choose what stays in view.
 // The previews use the same shapes as the website.
 export default function CropEditor({ src, crop, onChange, shapes }) {
   const value = crop ?? defaultCrop;
   const drag = useRef(null);
+  const size = value.size ?? 1;
+  const canCrop = shapes.some((shape) => !shape.whole);
 
   const update = (patch) => onChange({ ...value, ...patch });
 
@@ -50,14 +52,14 @@ export default function CropEditor({ src, crop, onChange, shapes }) {
         {shapes.map((shape) => (
           <figure key={shape.label}>
             <div
-              className="admin-crop-frame"
+              className={`admin-crop-frame ${isCutout(src) ? 'is-cutout' : ''} ${shape.whole ? 'is-whole' : ''}`}
               style={{ aspectRatio: shape.ratio, borderRadius: shape.radius }}
-              onPointerDown={onPointerDown}
+              onPointerDown={shape.whole ? undefined : onPointerDown}
               onPointerMove={onPointerMove}
               onPointerUp={stop}
               onPointerCancel={stop}
             >
-              <img src={src} alt="" draggable={false} style={cropStyle(value)} />
+              <img src={src} alt="" draggable={false} style={shape.whole ? { scale: String(size / MAX_SIZE) } : cropStyle(value)} />
             </div>
             <figcaption>{shape.label}</figcaption>
           </figure>
@@ -65,34 +67,42 @@ export default function CropEditor({ src, crop, onChange, shapes }) {
       </div>
 
       <div className="admin-crop-controls">
-        <p className="admin-muted">
-          {shapes.length > 1 ? 'These are the shapes on the website. ' : 'This is the shape on the website. '}Drag the photo to choose what stays in view.
-        </p>
-        <label className="admin-range">
-          <span>Zoom</span>
-          <input
-            type="range"
-            min="1"
-            max={MAX_ZOOM}
-            step="0.05"
-            value={value.zoom}
-            onChange={(e) => update({ zoom: Number(e.target.value) })}
-          />
-        </label>
-        <details>
-          <summary>Move with sliders instead</summary>
+        {shapes.some((shape) => shape.whole) && (
           <label className="admin-range">
-            <span>Left · right</span>
-            <input type="range" min="0" max="100" step="1" value={value.x} onChange={(e) => update({ x: Number(e.target.value) })} />
+            <span>Size on the product page: {Math.round(size * 100)}%</span>
+            <input type="range" min="1" max={MAX_SIZE} step="0.1" value={size} onChange={(e) => update({ size: Number(e.target.value) })} />
           </label>
-          <label className="admin-range">
-            <span>Top · bottom</span>
-            <input type="range" min="0" max="100" step="1" value={value.y} onChange={(e) => update({ y: Number(e.target.value) })} />
-          </label>
-        </details>
-        <button type="button" className="admin-link" onClick={() => onChange(defaultCrop)}>
-          Centre the photo
-        </button>
+        )}
+        {canCrop && (
+          <>
+            <p className="admin-muted">
+              {shapes.some((shape) => shape.whole)
+                ? 'For the homepage box: '
+                : shapes.length > 1
+                  ? 'These are the shapes on the website. '
+                  : 'This is the shape on the website. '}
+              Drag the photo to choose what stays in view.
+            </p>
+            <label className="admin-range">
+              <span>{shapes.some((shape) => shape.whole) ? 'Zoom in the homepage box' : 'Zoom'}</span>
+              <input type="range" min="1" max={MAX_ZOOM} step="0.05" value={value.zoom} onChange={(e) => update({ zoom: Number(e.target.value) })} />
+            </label>
+            <details>
+              <summary>Move with sliders instead</summary>
+              <label className="admin-range">
+                <span>Left · right</span>
+                <input type="range" min="0" max="100" step="1" value={value.x} onChange={(e) => update({ x: Number(e.target.value) })} />
+              </label>
+              <label className="admin-range">
+                <span>Top · bottom</span>
+                <input type="range" min="0" max="100" step="1" value={value.y} onChange={(e) => update({ y: Number(e.target.value) })} />
+              </label>
+            </details>
+            <button type="button" className="admin-link" onClick={() => update(defaultCrop)}>
+              Centre the photo
+            </button>
+          </>
+        )}
       </div>
     </div>
   );
