@@ -15,18 +15,21 @@ async function shrink(file) {
     throw new Error('This file cannot be read as a photo. Please use JPG, PNG or WebP.');
   }
   const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement('canvas');
+  let canvas = document.createElement('canvas');
   canvas.width = Math.round(bitmap.width * scale);
   canvas.height = Math.round(bitmap.height * scale);
   canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
+
+  const cutout = file.type !== 'image/jpeg' && isSeeThrough(canvas);
+  if (cutout) canvas = trim(canvas);
 
   let blob = await toBlob(canvas, 'image/webp');
   // Some browsers cannot make WebP and return PNG, which is too heavy for photos
   if (blob && blob.type !== 'image/webp' && file.type === 'image/jpeg') blob = await toBlob(canvas, 'image/jpeg');
   if (!blob) throw new Error('This photo could not be prepared. Please try another one.');
   if (blob.size > MAX_BYTES) throw new Error('This photo is too big, even after making it smaller.');
-  return { blob, cutout: blob.type !== 'image/jpeg' && file.type !== 'image/jpeg' && isSeeThrough(canvas) };
+  return { blob, cutout };
 }
 
 // Is a good part of the picture (over 10%) fully see-through? Checked on a small copy.
@@ -39,6 +42,31 @@ function isSeeThrough(canvas) {
   let clear = 0;
   for (let i = 3; i < data.length; i += 4) if (data[i] < 10) clear += 1;
   return clear > 64 * 64 * 0.1;
+}
+
+// Cuts off the empty see-through space around a cut-out, so the picture fills its place on the website
+function trim(canvas) {
+  const { width, height } = canvas;
+  const { data } = canvas.getContext('2d').getImageData(0, 0, width, height);
+  let left = width;
+  let top = height;
+  let right = -1;
+  let bottom = -1;
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      if (data[(y * width + x) * 4 + 3] < 10) continue;
+      if (x < left) left = x;
+      if (x > right) right = x;
+      if (y < top) top = y;
+      bottom = y;
+    }
+  }
+  if (right < 0) return canvas; // nothing visible at all
+  const out = document.createElement('canvas');
+  out.width = right - left + 1;
+  out.height = bottom - top + 1;
+  out.getContext('2d').drawImage(canvas, -left, -top);
+  return out;
 }
 
 // Cut-outs get "-cutout" in their name: the website then shows them without a box (isCutout in lib/crop.js)
