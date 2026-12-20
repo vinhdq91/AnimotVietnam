@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import { cropStyle } from '../lib/crop';
+import { cropStyle, isCutout } from '../lib/crop';
 
 // A photo that fills its box. If the file is missing, a soft placeholder shows instead,
 // so the page still looks right before the real photos are added.
@@ -19,7 +19,7 @@ export default function Photo({ src, alt = '', className = '', sizes = '100vw', 
   }, []);
 
   return (
-    <div className={`photo ${className}`}>
+    <div className={`photo ${isCutout(src) ? 'is-cutout' : ''} ${className}`}>
       {failed ? (
         <div className="photo-placeholder" role="img" aria-label={alt}>
           <span>{alt}</span>

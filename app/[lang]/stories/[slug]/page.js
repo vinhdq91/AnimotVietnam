@@ -5,6 +5,7 @@ import StoryBlock from '../../../../components/story/StoryBlock';
 import { richLines, richText } from '../../../../components/story/rich';
 import { ArrowIcon } from '../../../../components/Icons';
 import { company, ui } from '../../../../lib/content';
+import { isCutout } from '../../../../lib/crop';
 import { isLocale, localePath } from '../../../../lib/i18n';
 import { pageMetadata } from '../../../../lib/seo';
 import { getStory, getStorySlugs } from '../../../../lib/stories';
@@ -25,7 +26,7 @@ export async function generateMetadata({ params }) {
     path: `/stories/${slug}`,
     title: `${business.title} | Animot ${lang === 'vi' ? 'Việt Nam' : 'Vietnam'}`,
     description: business.short,
-    image: business.image,
+    image: isCutout(business.image) ? '/images/share.jpg' : business.image, // see-through pictures look bad when shared
   });
 }
 
@@ -49,6 +50,8 @@ export default async function StoryPage({ params }) {
   const shortName = ui[lang].products.find((p) => p.slug === slug)?.label || business.title;
   // a long one-line headline (e.g. the Kinusaiga sentence) is set smaller
   const headlineClass = `story-headline hero-anim ${business.headline.replace(/\*/g, '').length > 28 && !business.headline.includes('\n') ? 'is-long' : ''}`;
+
+  const heroCrop = isCutout(business.image) ? null : business.imageCrop; // a cut-out is always shown whole here
 
   const actions = (
     <div className="story-split-actions hero-anim" style={{ '--d': '300ms' }}>
@@ -96,7 +99,7 @@ export default async function StoryPage({ params }) {
               <Photo
                 src={business.image}
                 alt={business.title}
-                crop={business.imageCrop}
+                crop={heroCrop}
                 className="story-wide-photo"
                 sizes="(max-width: 1200px) 100vw, 1200px"
                 preload
@@ -123,7 +126,7 @@ export default async function StoryPage({ params }) {
               <Photo
                 src={business.image}
                 alt={business.title}
-                crop={business.imageCrop}
+                crop={heroCrop}
                 className="story-split-photo"
                 sizes="(max-width: 900px) 100vw, 50vw"
                 preload
@@ -151,7 +154,7 @@ export default async function StoryPage({ params }) {
             <Photo
               src={business.image}
               alt={business.title}
-              crop={business.imageCrop}
+              crop={heroCrop}
               className="story-hero-photo"
               sizes="(max-width: 1200px) 100vw, 1200px"
               preload

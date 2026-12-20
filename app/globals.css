@@ -2840,6 +2840,26 @@ div.story-lead > p:last-child {
   background: var(--yellow);
 }
 
+/* Cut-outs (pictures with a see-through background): the poster colours behind them in the small boxes... */
+.photo.is-cutout {
+  background: linear-gradient(168deg, var(--indigo) 0, var(--violet) 45%, var(--magenta) 75%, var(--coral) 100%);
+}
+
+/* ...and no box at all at the top of a page. The bottom fades out, so nothing looks cut off. */
+.sky .photo.is-cutout {
+  aspect-ratio: 2 / 1;
+  overflow: visible;
+  background: none;
+  border-radius: 0;
+}
+
+.sky .photo.is-cutout img {
+  object-fit: contain;
+  object-position: 50% 100%;
+  -webkit-mask-image: linear-gradient(to top, transparent 0, #000 15%);
+  mask-image: linear-gradient(to top, transparent 0, #000 15%);
+}
+
 /* The blue-to-orange ribbon on cream, behind rows of photos. Two shapes, so it does not repeat.
    Only on computers: on smaller screens it would run through the texts. */
 @media (min-width: 1101px) {

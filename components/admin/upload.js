@@ -26,10 +26,23 @@ async function shrink(file) {
   if (blob && blob.type !== 'image/webp' && file.type === 'image/jpeg') blob = await toBlob(canvas, 'image/jpeg');
   if (!blob) throw new Error('This photo could not be prepared. Please try another one.');
   if (blob.size > MAX_BYTES) throw new Error('This photo is too big, even after making it smaller.');
-  return blob;
+  return { blob, cutout: blob.type !== 'image/jpeg' && file.type !== 'image/jpeg' && isSeeThrough(canvas) };
 }
 
-function fileName(original, type) {
+// Is a good part of the picture (over 10%) fully see-through? Checked on a small copy.
+function isSeeThrough(canvas) {
+  const small = document.createElement('canvas');
+  small.width = small.height = 64;
+  const context = small.getContext('2d');
+  context.drawImage(canvas, 0, 0, 64, 64);
+  const { data } = context.getImageData(0, 0, 64, 64);
+  let clear = 0;
+  for (let i = 3; i < data.length; i += 4) if (data[i] < 10) clear += 1;
+  return clear > 64 * 64 * 0.1;
+}
+
+// Cut-outs get "-cutout" in their name: the website then shows them without a box (isCutout in lib/crop.js)
+function fileName(original, type, cutout) {
   const base = original
     .replace(/\.[^.]*$/, '')
     .normalize('NFD')
@@ -38,15 +51,16 @@ function fileName(original, type) {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
+    .replace(/-cutout$/, '')
     .slice(0, 60);
   const extension = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png' }[type];
-  return `${base || 'photo'}-${crypto.randomUUID().slice(0, 8)}.${extension}`;
+  return `${base || 'photo'}${cutout ? '-cutout' : ''}-${crypto.randomUUID().slice(0, 8)}.${extension}`;
 }
 
 // Uploads one photo and returns { name, url }
 export async function uploadPhoto(file) {
-  const blob = await shrink(file);
-  const name = fileName(file.name, blob.type);
+  const { blob, cutout } = await shrink(file);
+  const name = fileName(file.name, blob.type, cutout);
   const { error } = await createClient()
     .storage.from(imageBucket)
     .upload(name, blob, { contentType: blob.type, cacheControl: '31536000' });
