@@ -617,6 +617,8 @@ a:hover .hm-card-foot svg {
 
 .hm-stories {
   padding: 8px 0 clamp(56px, 7vw, 96px);
+  /* the silk ribbon again, from blue to orange, behind the boxes */
+  background: url('/images/silk-color.svg') center / 100% 100% no-repeat;
 }
 
 .hm-head {
@@ -866,6 +868,11 @@ a:hover .hm-card-foot svg {
 @media (max-width: 760px) {
   .hm-hero-inner {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* no room beside the boxes: the ribbon would run through the texts */
+  .hm-stories {
+    background: none;
   }
 
   .hm-hero-title {
@@ -2817,6 +2824,49 @@ div.story-lead > p:last-child {
 
 .sky .story-lead li::before {
   background: var(--yellow);
+}
+
+/* The blue-to-orange ribbon on cream, behind rows of photos. Two shapes, so it does not repeat.
+   Only on computers: on smaller screens it would run through the texts. */
+@media (min-width: 1101px) {
+  :is(.sb-audience, .sb-choices, .post-page .other-stories) {
+    background-image: url('/images/silk-color.svg');
+    background-size: 100% 100%;
+  }
+
+  :is(.sb-services, .sb-models) {
+    background: url('/images/silk-color-2.svg') 0 40% / 100% 90% no-repeat;
+  }
+
+  /* wide, low photos: keep the ribbon above the texts */
+  .sb-choices {
+    background-size: 100% 72%;
+    background-position: 0 21%;
+    background-repeat: no-repeat;
+  }
+
+  .journal-page-body {
+    position: relative;
+  }
+
+  /* only beside the large first post */
+  .journal-page-body::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: -60px;
+    left: 50%;
+    width: 100vw;
+    height: 620px;
+    translate: -50% 0;
+    background: url('/images/silk-color.svg') center / 100% 100% no-repeat;
+  }
+
+  .journal-page {
+    position: relative;
+    z-index: 0;
+    overflow: clip;
+  }
 }
 
 /* Buttons on dark colours: yellow first, then an outline */
