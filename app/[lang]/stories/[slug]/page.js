@@ -46,7 +46,9 @@ export default async function StoryPage({ params }) {
   const jumpTo = blocks.find((b) => b.jump); // the second button at the top scrolls to this block
   const hasContact = blocks.some((b) => b.type === 'contact');
   const hasProducts = blocks.some((b) => b.type === 'products');
-  const products = ui[lang].products.filter((p) => p.slug !== slug && others.some((o) => o.slug === p.slug));
+  const products = ui[lang].products
+    .filter((p) => p.slug !== slug && others.some((o) => o.slug === p.slug))
+    .map((p) => ({ ...p, short: others.find((o) => o.slug === p.slug).short }));
   const shortName = ui[lang].products.find((p) => p.slug === slug)?.label || business.title;
   // a long one-line headline (e.g. the Kinusaiga sentence) is set smaller
   const headlineClass = `story-headline hero-anim ${business.headline.replace(/\*/g, '').length > 28 && !business.headline.includes('\n') ? 'is-long' : ''}`;

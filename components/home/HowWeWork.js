@@ -1,3 +1,5 @@
+import { PictureIcon, stepIcon } from '../PictureIcons';
+
 // Idea → Design → Make → Deliver
 export default function HowWeWork({ t }) {
   return (
@@ -10,9 +12,12 @@ export default function HowWeWork({ t }) {
         <ol className="hm-steps">
           {t.steps.map((step, i) => (
             <li key={step.title} className="reveal">
-              <span className="hm-step-number" aria-hidden="true">
-                {i + 1}
-              </span>
+              <div className="step-head">
+                <span className="hm-step-number" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <PictureIcon name={stepIcon(step.title, i)} className="step-icon" />
+              </div>
               <h3>{step.title}</h3>
               <p>{step.text}</p>
             </li>

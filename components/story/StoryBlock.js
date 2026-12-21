@@ -21,6 +21,8 @@ function SplitHead({ block, as: Tag = 'h2' }) {
 
 // One block of a story page. The shapes of the data come from lib/stories.js.
 // `editorial` is the "Ba Phải" page layout; `products` are the other product lines (for the products block);
+import { PictureIcon, productIcon, stepIcon } from '../PictureIcons';
+
 export default function StoryBlock({ block, lang, t, business, flip, editorial = false, products = [] }) {
   switch (block.type) {
     case 'text':
@@ -310,9 +312,12 @@ export default function StoryBlock({ block, lang, t, business, flip, editorial =
             <ol className="sb-steps-grid">
               {block.items.map((item, i) => (
                 <li key={i} className="reveal">
-                  <span className="sb-steps-number" aria-hidden="true">
-                    {String(i + 1).padStart(2, '0')}
-                  </span>
+                  <div className="step-head">
+                    <span className="sb-steps-number" aria-hidden="true">
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
+                    <PictureIcon name={stepIcon(item.title, i)} className="step-icon" />
+                  </div>
                   <h3>{item.title}</h3>
                   {item.text && <p>{item.text}</p>}
                 </li>
@@ -358,8 +363,14 @@ export default function StoryBlock({ block, lang, t, business, flip, editorial =
               {products.map((p) => (
                 <li key={p.slug} className="reveal">
                   <Link href={localePath(lang, `/stories/${p.slug}`)}>
-                    <span>{p.label}</span>
-                    <ArrowIcon />
+                    <span className="sb-products-icon">
+                      <PictureIcon name={productIcon[p.slug]} size={30} />
+                    </span>
+                    <span className="sb-products-name">{p.label}</span>
+                    {p.short && <span className="sb-products-text">{p.short}</span>}
+                    <span className="sb-products-arrow">
+                      <ArrowIcon />
+                    </span>
                   </Link>
                 </li>
               ))}

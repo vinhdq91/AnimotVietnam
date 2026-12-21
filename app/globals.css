@@ -795,6 +795,21 @@ a:hover .hm-card-foot svg {
   color: var(--step);
 }
 
+/* The number with a small line icon beside it, in the same colour */
+.step-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.step-icon {
+  flex-shrink: 0;
+  width: clamp(30px, 2.6vw, 36px);
+  height: auto;
+  color: var(--step);
+  opacity: 0.85;
+}
+
 .hm-invite {
   padding: clamp(56px, 7vw, 96px) 0;
 }
@@ -1906,28 +1921,81 @@ div.story-lead > p:last-child {
   padding: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0 clamp(16px, 2.4vw, 28px);
+  gap: 16px clamp(16px, 2.4vw, 28px);
+}
+
+/* Cards: an icon in the poster colours, the name, a short line and an arrow */
+.sb-products-list li {
+  display: flex;
 }
 
 .sb-products-list a {
+  position: relative;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 22px 0;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  padding: clamp(24px, 2.6vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fffdf9;
+  box-shadow: 0 1px 2px rgba(35, 29, 58, 0.04);
+  transition:
+    transform 0.3s var(--ease),
+    box-shadow 0.3s var(--ease),
+    border-color 0.3s var(--ease);
+}
+
+.sb-products-list a:hover {
+  transform: translateY(-4px);
+  border-color: transparent;
+  box-shadow: 0 18px 40px -18px rgba(64, 38, 128, 0.45);
+}
+
+.sb-products-icon {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  margin-bottom: 22px;
+  border-radius: 50%;
+  background: linear-gradient(140deg, var(--violet), var(--magenta) 60%, var(--coral));
+  color: #fff;
+}
+
+.sb-products-name {
+  margin-bottom: 8px;
+  padding-right: 48px;
   font-family: var(--font-serif-stack);
-  font-size: clamp(1.3rem, 2vw, 1.6rem);
+  font-size: clamp(1.6rem, 2.3vw, 2rem);
+  line-height: 1.15;
 }
 
-.sb-products-list svg {
-  flex-shrink: 0;
-  transition: transform 0.25s var(--ease);
+.sb-products-text {
+  font-size: 0.92rem;
+  color: var(--muted);
 }
 
-.sb-products-list a:hover svg {
-  transform: translateX(5px);
+.sb-products-arrow {
+  position: absolute;
+  top: clamp(24px, 2.6vw, 32px);
+  right: clamp(24px, 2.6vw, 32px);
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  transition:
+    background 0.3s var(--ease),
+    color 0.3s var(--ease),
+    border-color 0.3s var(--ease);
+}
+
+.sb-products-list a:hover .sb-products-arrow {
+  border-color: var(--indigo);
+  background: var(--indigo);
+  color: #fff;
 }
 
 /* Plain closing: title and text on the left, two buttons on the right */
@@ -1988,9 +2056,6 @@ div.story-lead > p:last-child {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .sb-products-list li + li a {
-    border-top: 0;
-  }
 }
 
 /* ---------- Editorial blocks (T-shirt layout) ---------- */
