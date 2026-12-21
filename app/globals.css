@@ -324,9 +324,21 @@ a:hover .text-link svg {
 }
 
 .logo {
+  position: relative;
   display: inline-flex;
   align-items: center;
   flex-shrink: 0;
+}
+
+/* On the homepage: the yellow line of the menu tabs, under the logo */
+.site-header .logo.is-active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -8px;
+  height: 2px;
+  background: var(--yellow);
 }
 
 .logo img {
@@ -457,6 +469,10 @@ a:hover .text-link svg {
 
   .logo img {
     height: 46px;
+  }
+
+  .site-header .logo.is-active::after {
+    bottom: 3px;
   }
 
   .header-zalo span {
